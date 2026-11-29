@@ -1,0 +1,213 @@
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.main {
+    background-color: #778899;
+    padding: 4%;
+    width: 600px;
+    max-width: 100%;
+    margin: 5%;
+    border-radius: 20px;
+    box-shadow: 5px 5px 15px;
+}
+
+.text-input {
+    width: 100%;
+    outline: none;
+    border: 0;
+    border-radius: 5px;
+    padding: 7px 10px;
+    font-size: 15px;
+    box-shadow: 2px 3px 13px #394149;
+}
+
+.tags {
+    display: flex;
+    align-items: center;
+}
+
+.header-box > .title {
+    text-align: center;
+    margin-bottom: 5%;
+    font-style: italic;
+    font-size: 20px;
+}
+
+.research-box {
+    width: 100%;
+    margin-bottom: 5%;
+}
+
+.name input{
+    margin-bottom: 2%;
+}
+
+.name label {
+    font-size: 25px;
+}
+
+.search-tag-selector{
+    margin-bottom: 2%;
+    display: flex;
+    align-items: center;
+    font-size: 20px;
+    width: 100%;
+}
+
+.search-tag-selector P {
+    margin-right: 5px;
+}
+
+.search-tag-selector label {
+    margin-right: 16px;
+    margin-left: 2px;
+}
+
+.search-tag-selector label, input {
+    cursor: pointer;
+}
+
+.research-btn {
+    text-align: center;
+}
+
+.research-btn button {
+    width: 60%;
+    font-size: 20px;
+    text-transform: uppercase;
+    padding: 5px;
+    border-radius: 20px;
+}
+
+.add-box {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    margin-bottom: 5%;
+    font-size: 20px;
+}
+
+.add-box h2 {
+    margin-bottom: 2%;
+    font-size: 25px;
+}
+
+.add-tag-selector{
+    margin-bottom: 2%;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.add-tag-selector P {
+    margin-right: 5px;
+}
+
+.add-tag-selector label {
+    margin-right: 16px;
+    margin-left: 2px;
+}
+
+.add-tag-selector label, input {
+    cursor: pointer;
+}
+
+.data-box input {
+    margin-left: 5px;
+    border-radius: 10px;
+    padding: 3px;
+    border: 0;
+    margin-bottom: 2%;
+    outline: none;
+}
+
+
+#store-btn {
+    width: 20%;
+    font-size: 15px;
+    text-transform: uppercase;
+    padding: 5px;
+    border-radius: 20px;
+}
+
+.view-box {
+    background-color: lightblue;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 50% 50%;
+    font-size: 23px;
+    max-height: 600px;
+    overflow: scroll;  
+    scrollbar-width: none;  
+}
+
+.task-card {
+    margin: 10px 10px;
+    background-color: #486582;
+    padding: 7px;
+    box-shadow: 2px 2px 8px;
+    border-radius: 10px;
+    height: 250px;
+    cursor: pointer;
+}
+
+.task-card h3 {
+    font-size: 25px;
+    margin-bottom: 10px;
+    height: 30px;
+    overflow: hidden;
+}
+
+.task-card > .task-dscrpt {
+    padding: 3px 5px;
+    background-color: white;
+    height: 85px;
+    border-radius: 5px;
+    overflow: scroll;
+    line-break: anywhere;
+    scrollbar-width: none;
+    margin-bottom: 10px;
+}
+
+.task-card > .task-date {
+    margin-bottom: 10px;
+}
+
+.task-card > .task-tags {
+    margin-bottom: 5px;
+}
+
+.task-card > .task-tags span {
+    background-color: white;
+    margin: 0px 3px;
+    padding: 0px 4px;
+    border-radius:5px;
+}
+
+.task-card > .task-del-btn {
+    padding: 5px;
+    border-radius: 5px;
+    border: 0;
+    box-shadow: 1px 1px 5px;
+    cursor: pointer;
+    background-color: white;
+    transition: background-color;
+    font-weight: 600;
+}
+.task-card > .task-del-btn:hover {
+    background-color: #ff6d6d;
+}
+
+
+
