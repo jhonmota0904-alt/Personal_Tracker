@@ -100,7 +100,7 @@ function renderizarTarefas(lista) {
     });
 }
 
-function adicionarTarefa(evento) {
+async function adicionarTarefa(evento) {
     // 1. Impedir que a página recarregue (event.preventDefault)
     evento.preventDefault();
     // 2. Capturar os valores digitados no form (nome, data, descrição)
@@ -121,7 +121,6 @@ function adicionarTarefa(evento) {
     
     // 4. Montar o objeto novaTarefa
     const novaTarefa = {
-        id: Date.now(),
         nome: name,
         descricao: description,
         data: date,
@@ -130,23 +129,26 @@ function adicionarTarefa(evento) {
     }
 
     // 5. Lógica de salvar: carregar lista -> adicionar novaTarefa -> salvar lista
-    const lista = carregarTarefas();
-    lista.push(novaTarefa);
-    salvarTarefas(lista);
+    const sucesso = await adicionarTarefaAPI(novaTarefa);
 
-    // 6. Atualizar a tela (renderizar)
-    renderizarTarefas(lista);
-
-    // 7. Limpar o formulário
-    evento.target.reset();
+    if (sucesso) {
+        // 6. Atualizar a tela (renderizar)
+        await iniciarApp();
+        // 7. Limpar o formulário
+        evento.target.reset();
+    } else {
+        alert("Erro ao salvar tarefa no servidor")
+    }
 }
 
-function excluirTarefa(ID) {
-    const lista = carregarTarefas();
+async function excluirTarefa(ID) {
+    const sucesso = await excluirTarefaAPI(ID);
 
-    const listaAtualizada = lista.filter(task => String(task.id) !== ID);
-    salvarTarefas(listaAtualizada);
-    renderizarTarefas(listaAtualizada);
+    if (sucesso) {
+        await iniciarApp();
+    } else {
+        alert("Erro ao excluir tarefa do sevidor")
+    }
 }
 
 function filtrarTarefas(evento) {
@@ -191,15 +193,17 @@ function filtrarTarefas(evento) {
     renderizarTarefas(listaFiltrada);
 }
 
-const tarefasSalvas = carregarTarefas();
-renderizarTarefas(tarefasSalvas);
+async function iniciarApp() {
+    const tarefasDoServidor = await buscarTarefasAPI();
+    renderizarTarefas(tarefasDoServidor);
+}
 
 document.getElementById("form-add").addEventListener("submit", adicionarTarefa);
 
-document.getElementById("form-search").addEventListener("submit", filtrarTarefas);
+//document.getElementById("form-search").addEventListener("submit", filtrarTarefas);
 
 document.querySelector('.view-box').addEventListener('click', (evento) => {
-    const botaoExcluir = evento.target.closest('.del-task-btn');
+    const botaoExcluir = evento.target.closest('.task-del-btn');
     
     if (botaoExcluir) { // Se o clique foi no botão (ou em algo dentro dele)
         const card = botaoExcluir.closest('.task-card');
@@ -209,7 +213,7 @@ document.querySelector('.view-box').addEventListener('click', (evento) => {
     }
 });
 
-
+iniciarApp();
 
 
 
