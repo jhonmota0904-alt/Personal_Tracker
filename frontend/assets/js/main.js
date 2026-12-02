@@ -1,40 +1,9 @@
-function carregarTarefas() {
-    // 1. pegar o valor da chave "tarefas" do localStorage
-    //    (guarde numa variável, ex: const bruto)
-    const bruto = localStorage.getItem("tarefas");
-
-    // 2. se bruto for null (primeira vez), devolver []
-    if (bruto === null) {
-        return [];
-    }
-
-    // 3. se não, converter bruto de string para array com JSON.parse
-    //    e devolver esse array
-    try {
-        const dados = JSON.parse(bruto);
-        return Array.isArray(dados) ? dados : [];
-    } catch {
-        console.log("localStorage corrompido:", bruto);
-        return [];
-    }
-}
-
-function salvarTarefas(lista) {
-    // 1. converter a lista (array) em string com JSON.stringify
-    //    (pode ser direto dentro do setItem, ou numa variável)
-    const bruto = JSON.stringify(lista);
-
-    // 2. gravar no localStorage na chave "tarefas"
-    localStorage.setItem("tarefas", bruto);
-}
-
 function criarCard(tarefa) {
     // 1. criar o container div com classe "task-card"
     //    (const card = document.createElement("div"))
     const card = document.createElement('div');
     card.classList.add("task-card");
     card.dataset.id = tarefa.id;
-
 
     // 2. criar cada filho (h3, span, div, p) e preencher com dados da tarefa
     //    (atenção: usar .textContent, NÃO .innerHTML, para texto vindo do usuário)
@@ -69,13 +38,24 @@ function criarCard(tarefa) {
             tagDiv.append(tag);
         }
     }
+    // Div dos botões
+    const buttonDiv = document.createElement('div');
+    buttonDiv.classList.add("task-btn");
+
     // Botão de deletar
     const deleteBtn = document.createElement('button');
     deleteBtn.classList.add("task-del-btn")
     deleteBtn.textContent = "EXCLUIR";
+    buttonDiv.append(deleteBtn);
+
+    // Botão para marcar como concluido
+    const concluirBtn = document.createElement('button');
+    concluirBtn.classList.add("task-finished-btn");
+    concluirBtn.textContent = "CONCLUIR";
+    buttonDiv.append(concluirBtn);
     
     // 4. aninhar os filhos dentro do card (appendChild)
-    card.append(nome, descricaoDiv, data, tagDiv, deleteBtn);
+    card.append(nome, descricaoDiv, data, tagDiv, buttonDiv);
 
     // 5. devolver o card
     return card;
@@ -151,7 +131,7 @@ async function excluirTarefa(ID) {
     }
 }
 
-function filtrarTarefas(evento) {
+async function filtrarTarefas(evento) {
     // 1. Impedir a página de recarregar (preventDefault)
     evento.preventDefault();
 
@@ -166,30 +146,17 @@ function filtrarTarefas(evento) {
 
     tagsDiv.forEach(tag => {
         const checkbox  = tag.children[0];
-        if (checkbox  && checkbox .checked) {
-            selectedTags.push(checkbox .value);
+        if (checkbox  && checkbox.checked) {
+            selectedTags.push(checkbox.value);
         }
     });
 
-    // 4. Carregar a lista completa do armário (carregarTarefas)
-    const lista = carregarTarefas();
+    const tagString = selectedTags.join(",");
+  
+    const variaveis = `?nome=${encodeURIComponent(userInput)}&tags=${encodeURIComponent(tagString)}`;
+    const listaFiltrada = await buscarTarefasAPI(variaveis);
 
-    // 5. A MÁGICA: Criar uma "listaFiltrada" usando o .filter()
-    //    A regra é: manter a tarefa se o NOME bater E a TAG bater.
-    const listaFiltrada = lista.filter(tarefa => {
-        const passouNoNome = tarefa.nome.toLowerCase().includes(userInput);
-        let passouNaTag = true;
-        if (selectedTags.length > 0) {
-            passouNaTag = selectedTags.some( tag => tarefa.tags.includes(tag));
-        }
-        return (
-            passouNoNome
-            &&
-            passouNaTag
-        );
-    });
-
-    // 6. Atualizar a tela: renderizarTarefas(listaFiltrada)
+    // 5. Atualizar a tela: renderizarTarefas(listaFiltrada)
     renderizarTarefas(listaFiltrada);
 }
 
@@ -198,18 +165,28 @@ async function iniciarApp() {
     renderizarTarefas(tarefasDoServidor);
 }
 
+
+
 document.getElementById("form-add").addEventListener("submit", adicionarTarefa);
 
-//document.getElementById("form-search").addEventListener("submit", filtrarTarefas);
+document.getElementById("form-search").addEventListener("submit", filtrarTarefas);
 
 document.querySelector('.view-box').addEventListener('click', (evento) => {
     const botaoExcluir = evento.target.closest('.task-del-btn');
+    const botaoConcluir = evento.target.closest('.task-finished-btn');
     
     if (botaoExcluir) { // Se o clique foi no botão (ou em algo dentro dele)
         const card = botaoExcluir.closest('.task-card');
         const ID = card.dataset.id;
         excluirTarefa(ID);
         console.log(`Tarefa de ID ${ID} excluida.`);
+    }
+
+    else if (botaoConcluir) {
+        const card = botaoConcluir.closest('.task-card');
+        //card.classList.toggle('task-concluida');
+        
+        iniciarApp()
     }
 });
 

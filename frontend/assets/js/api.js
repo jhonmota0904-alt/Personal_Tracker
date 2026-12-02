@@ -1,8 +1,8 @@
 const URL_API = "http://127.0.0.1:5000/tarefas";
 
-async function buscarTarefasAPI() {
+async function buscarTarefasAPI(filtros = "") {
     try {
-        const resposta = await fetch(URL_API);
+        const resposta = await fetch(URL_API + filtros);
 
         if (!resposta) {
             throw new Error("Erro na requisição: "  + resposta.status);

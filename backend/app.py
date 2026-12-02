@@ -8,8 +8,11 @@ CORS(app)
 
 @app.route("/tarefas", methods=['GET'])
 def listar_tarefas():
-    tarefas = database.buscar_todas_tarefas()
-    print(tarefas)
+    nome = request.args.get("nome")
+    tags = request.args.get("tags")
+
+    tarefas = database.buscar_tarefas(nome=nome, tags=tags)
+
     return jsonify(tarefas)
     #return jsonify({"nome": "jhon", "idade": 21})
 
@@ -33,6 +36,18 @@ def guardar_tarefas():
 
     except Exception as erro:
         return jsonify({"Erro": str(erro)}), 400
+
+@app.route("/tarefas/<int:id>", methods=['POST'])
+def alterar_estado(id):
+    try:
+        sucesso =  database.marcar_como_concluida(id)
+        if sucesso:
+            return jsonify({"mensagem": "Estado alterado como sucesso"}), 200
+        else:
+            return jsonify({"falha": "Não foi possível alterar estado da tarefa"}), 500
+
+    except Exception as erro:
+        return jsonify({"erro": str(erro)}), 400
 
 @app.route("/tarefas/<int:id>", methods=['DELETE'])
 def apagar_tarefa(id: int):

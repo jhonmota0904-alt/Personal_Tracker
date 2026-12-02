@@ -153,9 +153,9 @@ body {
 }
 
 .task-card {
-    margin: 10px 10px;
+    margin: 10px;
     background-color: #486582;
-    padding: 7px;
+    padding: 7px 7px 4px 7px;
     box-shadow: 2px 2px 8px;
     border-radius: 10px;
     height: 250px;
@@ -177,14 +177,15 @@ body {
     overflow: scroll;
     line-break: anywhere;
     scrollbar-width: none;
-    margin-bottom: 10px;
+    margin-bottom: 7px;
 }
 
 .task-card > .task-date {
-    margin-bottom: 10px;
+    margin-bottom: 5px;
 }
 
 .task-card > .task-tags {
+    margin-top: 5px;
     margin-bottom: 5px;
 }
 
@@ -195,18 +196,41 @@ body {
     border-radius:5px;
 }
 
-.task-card > .task-del-btn {
+.task-btn {
+    width: 100%;
+        
+}
+
+.task-btn button{
     padding: 5px;
     border-radius: 5px;
     border: 0;
     box-shadow: 1px 1px 5px;
     cursor: pointer;
     background-color: white;
-    transition: background-color;
+    transition: background-color 0.3s;
     font-weight: 600;
+    width: 80px;
+    margin-top: 10px;
+
+    
 }
-.task-card > .task-del-btn:hover {
+.task-del-btn {
+    margin: 0px 14px;
+}
+
+.task-del-btn:hover {
     background-color: #ff6d6d;
+}
+
+.task-finished-btn:hover {
+    background-color: #76f698;
+}
+
+.task-concluida {
+    background-color: #4b7d52;
+    color: #424b54;
+    text-decoration: line-through;
 }
 
 
