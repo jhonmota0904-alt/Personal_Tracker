@@ -2,8 +2,16 @@
 :root {
     --primary-bg: #778899;
     --card-bg: #486582;
+    --card-bg-highlight: #2e5984;
     --card-done-bg: #517e5e;
+    --card-done-highlite: #377448;
     --text-dark: #394149;
+    --outline-color: #041e55;
+    --del-btn-hover: #ff6d6d;
+    --finish-btn-hover: #76f698;
+    --info-background: #d1dbf4;
+    --cards-box-background: #add8e6;
+
 }
 
 /* ===== RESET ===== */
@@ -134,7 +142,7 @@ body {
 
 /* ===== CARD DE TAREFAS ===== */
 .view-box {
-    background-color: lightblue;
+    background-color: var(--cards-box-background);
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
     overflow: auto;  
@@ -173,7 +181,7 @@ body {
     white-space: nowrap;      
     overflow: hidden;         
     text-overflow: ellipsis;
-    color: #fff;
+    color: var(--info-background);
     font-size: 1.2rem;
     padding-bottom: 0.5rem;
 }
@@ -205,7 +213,7 @@ body {
 .task-tags span,
 .task-tags p {
     font-size: 0.8rem;
-    background-color: white;
+    background-color: var(--info-background);
     padding: 0.3rem 0.5rem;
     border-radius: 0.5rem;
     color: var(--text-dark);
@@ -231,8 +239,8 @@ body {
     flex: 1;
 }
 
-.task-del-btn:hover {background-color: #ff6d6d;}
-.task-finished-btn:hover {background-color: #76f698;}
+.task-del-btn:hover {background-color: var(--del-btn-hover);}
+.task-finished-btn:hover {background-color: var(--finish-btn-hover);}
 
 
 /* Concluidas */
@@ -255,7 +263,7 @@ body {
 .research-btn button:focus-visible,
 .add-btn button:focus-visible,
 .task-btn button:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--outline-color);
     outline-offset: 2px;
 }
 
@@ -263,10 +271,10 @@ body {
 /* Acessibilidade nos cards*/
 
 .task-card:hover {
-    background-color: #2e5984;
+    background-color: var(--card-bg-highlight);
 }
 
 .task-concluida:hover {
-    background-color: #377448;
+    background-color: var(--card-done-highlight);
     opacity: 1;
 }
