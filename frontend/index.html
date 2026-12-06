@@ -18,26 +18,28 @@
                 <form id="form-search">
                     
                     <div class="name">
-                        <label for="user-input">Nome</label>
+                        <label for="user-input">Nome:</label>
                         <input type="text" id="user-input" class="text-input" placeholder="Ex: Estudar matemática">
                     </div>
 
                     <div class="search-tag-selector">
                         <p>Categorias:</p>
 
-                        <div class="tags">
-                            <input id="a" type="checkbox" value="a">
-                            <label for="a">tag a</label>
-                        </div>
-                        
-                        <div class="tags">
-                            <input id="b" type="checkbox" value="b">
-                            <label for="b">tag b</label>
-                        </div>
+                        <div class="tags-box">
+                            <div class="tags">
+                                <input id="a" type="checkbox" value="a">
+                                <label for="a">tag a</label>
+                            </div>
+                            
+                            <div class="tags">
+                                <input id="b" type="checkbox" value="b">
+                                <label for="b">tag b</label>
+                            </div>
 
-                        <div class="tags">
-                            <input id="c" type="checkbox" value="c">
-                            <label for="c">tag c</label>
+                            <div class="tags">
+                                <input id="c" type="checkbox" value="c">
+                                <label for="c">tag c</label>
+                            </div>
                         </div>
                     </div>
 
@@ -56,40 +58,44 @@
             <form id="form-add">
 
                 <div class="name">
-                    <label for="task-name">Nome</label>
-                    <input type="text" id="task-name" class="text-input" placeholder="Fazer as compras" required>
+                    <label for="task-name">Nome:</label>
+                    <input type="text" id="task-name" class="text-input" placeholder="Ex: Fazer as compras" required>
                 </div>
 
                 <div class="add-tag-selector">
                     <p>Categorias:</p>
                     
-                    <div class="tags">
-                        <input id="new-a" type="checkbox" value="a">
-                        <label for="new-a">tag a</label>
-                    </div>
-                        
-                    <div class="tags">
-                        <input id="new-b" type="checkbox" value="b">
-                        <label for="new-b">tag b</label>
-                    </div>
+                    <div class="tags-box">
+                        <div class="tags">
+                            <input id="new-a" type="checkbox" value="a">
+                            <label for="new-a">tag a</label>
+                        </div>
+                            
+                        <div class="tags">
+                            <input id="new-b" type="checkbox" value="b">
+                            <label for="new-b">tag b</label>
+                        </div>
 
-                    <div class="tags">
-                        <input id="new-c" type="checkbox" value="c">
-                        <label for="new-c">tag c</label>
+                        <div class="tags">
+                            <input id="new-c" type="checkbox" value="c">
+                            <label for="new-c">tag c</label>
+                        </div>
                     </div>
-
                 </div>
+                
                 <div class="data-box">
-                    <label for="task-date">Data</label>
+                    <label for="task-date">Data:</label>
                     <input type="date"  id="task-date" required>
                 </div>
                 <div class="name">
-                    <label for="task-description">Descrição</label>
-                    <input type="text" id="task-description" class="text-input" placeholder="Comprar leite, óleo...">
+                    <label for="task-description">Descrição:</label>
+                    <input type="text" id="task-description" class="text-input" placeholder="Ex: Comprar leite, óleo...">
                 </div>
                 
+                <div class="add-btn">
+                    <button id="store-btn" type="submit">Adicionar</button>
+                </div>
                 
-                <button id="store-btn" type="submit">Adicionar</button>
                     
             </form>
 
@@ -100,7 +106,7 @@
         </div>
     </div>
     
-     <script src="assets/js/api.js"></script>
+    <script src="assets/js/api.js"></script>
     <script src="assets/js/main.js"></script>
 </body>
 </html>

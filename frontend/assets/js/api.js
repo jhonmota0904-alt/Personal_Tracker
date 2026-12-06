@@ -31,6 +31,16 @@ async function adicionarTarefaAPI(tarefa) {
     }
 }
 
+async function toggleConcluirAPI(id) {
+    try {
+        const resposta = await fetch(`${URL_API}/${id}`, {method: 'POST'});
+        return resposta.ok;
+    } catch (erro) {
+        console.error("Erro ao editar tarefa:", erro);
+        return false;
+    }
+}
+
 async function excluirTarefaAPI(id) {
     try {
         const resposta = await fetch(`${URL_API}/${id}`, {method: 'DELETE'});

@@ -3,6 +3,10 @@ function criarCard(tarefa) {
     //    (const card = document.createElement("div"))
     const card = document.createElement('div');
     card.classList.add("task-card");
+
+    if (tarefa.concluida) {
+        card.classList.add("task-concluida");
+    }
     card.dataset.id = tarefa.id;
 
     // 2. criar cada filho (h3, span, div, p) e preencher com dados da tarefa
@@ -28,7 +32,7 @@ function criarCard(tarefa) {
     if (tarefa.tags.length === 0) {
         const noTag = document.createElement('p');
         noTag.classList.add("no-tag-msg");
-        noTag.textContent = "Sem tags.";
+        noTag.textContent = "Sem tags";
         tagDiv.append(noTag);
     }
     else {
@@ -51,7 +55,7 @@ function criarCard(tarefa) {
     // Botão para marcar como concluido
     const concluirBtn = document.createElement('button');
     concluirBtn.classList.add("task-finished-btn");
-    concluirBtn.textContent = "CONCLUIR";
+    concluirBtn.textContent = tarefa.concluida? "CONTINUAR" : "FINALIZAR";
     buttonDiv.append(concluirBtn);
     
     // 4. aninhar os filhos dentro do card (appendChild)
@@ -69,6 +73,14 @@ function renderizarTarefas(lista) {
     // 2. limpar a tela antes de desenhar as novas tarefas
     //    (viewBox.innerHTML = "")
     viewBox.innerHTML = "";
+
+    if (lista.length === 0) {
+        const mensagemVazia = document.createElement('p');
+        mensagemVazia.classList.add("sem-tarefa-msg")
+        mensagemVazia.textContent = "Nenhuma tarefa encontrada. Que tal criar uma nova ou mudar o filtro?";
+        viewBox.append(mensagemVazia);
+        return; 
+    }
 
     // 3. para cada tarefa da lista:
     //    - chamar criarCard(tarefa)
@@ -88,16 +100,11 @@ async function adicionarTarefa(evento) {
     const date = document.getElementById("task-date").value;
     const description = document.getElementById("task-description").value;
 
-    // 3. Capturar as tags marcadas (é a parte mais chata, detalhes abaixo)
-    const tagsDiv = Array.from(document.querySelector('.add-tag-selector').children);
-    let selectedTags = [];
-
-    tagsDiv.forEach((tag) => {
-        const checkbox  = tag.children[0];
-        if (checkbox  && checkbox .checked) {
-            selectedTags.push(checkbox .value);
-        }
-    });
+    // 3. Capturar as tags marcadas 
+    const selectedTags = Array.from(
+        document.querySelectorAll('#form-add .tags-box input:checked'),
+        checkbox => checkbox.value
+    );
     
     // 4. Montar o objeto novaTarefa
     const novaTarefa = {
@@ -122,12 +129,25 @@ async function adicionarTarefa(evento) {
 }
 
 async function excluirTarefa(ID) {
+    const confirmacao = confirm("Tem certeza que quer excluir essa tarefa?");
+    if (!confirmacao) return;
+
     const sucesso = await excluirTarefaAPI(ID);
 
     if (sucesso) {
         await iniciarApp();
     } else {
         alert("Erro ao excluir tarefa do sevidor")
+    }
+}
+
+async function toggleTarefa(id) {
+    const sucesso = await toggleConcluirAPI(id);
+
+    if (sucesso) {
+        await iniciarApp();
+    } else {
+        alert("Erro ao marcar tarefa como concluida")
     }
 }
 
@@ -141,15 +161,10 @@ async function filtrarTarefas(evento) {
 
     // 3. Capturar as tags de filtro que estão marcadas (#a, #b, #c)
     //    (É a mesma lógica de array que você usou no form de adicionar)
-    const tagsDiv = Array.from(document.querySelector('.search-tag-selector').children);
-    let selectedTags = [];
-
-    tagsDiv.forEach(tag => {
-        const checkbox  = tag.children[0];
-        if (checkbox  && checkbox.checked) {
-            selectedTags.push(checkbox.value);
-        }
-    });
+    const selectedTags = Array.from(
+        document.querySelectorAll('#form-search .tags-box input:checked'),
+        checkbox => checkbox.value
+    );
 
     const tagString = selectedTags.join(",");
   
@@ -179,14 +194,12 @@ document.querySelector('.view-box').addEventListener('click', (evento) => {
         const card = botaoExcluir.closest('.task-card');
         const ID = card.dataset.id;
         excluirTarefa(ID);
-        console.log(`Tarefa de ID ${ID} excluida.`);
     }
 
     else if (botaoConcluir) {
         const card = botaoConcluir.closest('.task-card');
-        //card.classList.toggle('task-concluida');
-        
-        iniciarApp()
+        const ID = card.dataset.id;
+        toggleTarefa(ID);
     }
 });
 

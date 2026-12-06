@@ -112,13 +112,21 @@ def buscar_tarefas(nome: str = None, tags: str = None) -> list[dict]:
             con.close()
 
 
-def alterar_estado_tarefa(ID): # Parei aqui
+def alterar_estado_tarefa(ID):
     con = None
     try:
         with sqlite3.connect('tarefas.db') as con:
             cur = con.cursor()
-            cur.execute(
-                "UPDATE tarefa SET concluida = 1 WHERE id = ?", (ID,))
+
+            cur.execute("SELECT concluida FROM tarefa WHERE id = ?", (ID, ))
+            estado = cur.fetchall()
+            
+            para_completa = "UPDATE tarefa SET concluida = 1 WHERE id = ?"
+            para_incompleta = "UPDATE tarefa SET concluida = 0 WHERE id = ?"
+
+            querry = para_completa if estado[0][0] == 0 else para_incompleta
+
+            cur.execute(querry, (ID,))
             return True
 
     except Exception as erro:
@@ -143,3 +151,5 @@ def testing():
     finally:
         if con:
             con.close()
+
+

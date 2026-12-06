@@ -40,7 +40,7 @@ def guardar_tarefas():
 @app.route("/tarefas/<int:id>", methods=['POST'])
 def alterar_estado(id):
     try:
-        sucesso =  database.marcar_como_concluida(id)
+        sucesso =  database.alterar_estado_tarefa(id)
         if sucesso:
             return jsonify({"mensagem": "Estado alterado como sucesso"}), 200
         else:

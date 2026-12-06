@@ -1,237 +1,272 @@
-* {
+/* ===== VARIÁVEIS ===== */
+:root {
+    --primary-bg: #778899;
+    --card-bg: #486582;
+    --card-done-bg: #517e5e;
+    --text-dark: #394149;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after {
     padding: 0;
     margin: 0;
     box-sizing: border-box;
 }
 
+/* ===== BASE ===== */
 body {
-    width: 100%;
-    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     justify-content: center;
-    align-items: center;
+    padding: 1rem;
+    font-family: Verdana, system-ui, sans-serif;
 }
 
+/* ===== MAIN ===== */
 .main {
-    background-color: #778899;
-    padding: 4%;
-    width: 600px;
-    max-width: 100%;
-    margin: 5%;
-    border-radius: 20px;
-    box-shadow: 5px 5px 15px;
-}
-
-.text-input {
-    width: 100%;
-    outline: none;
-    border: 0;
-    border-radius: 5px;
-    padding: 7px 10px;
-    font-size: 15px;
-    box-shadow: 2px 3px 13px #394149;
-}
-
-.tags {
-    display: flex;
-    align-items: center;
-}
-
-.header-box > .title {
-    text-align: center;
-    margin-bottom: 5%;
-    font-style: italic;
-    font-size: 20px;
-}
-
-.research-box {
-    width: 100%;
-    margin-bottom: 5%;
-}
-
-.name input{
-    margin-bottom: 2%;
-}
-
-.name label {
-    font-size: 25px;
-}
-
-.search-tag-selector{
-    margin-bottom: 2%;
-    display: flex;
-    align-items: center;
-    font-size: 20px;
-    width: 100%;
-}
-
-.search-tag-selector P {
-    margin-right: 5px;
-}
-
-.search-tag-selector label {
-    margin-right: 16px;
-    margin-left: 2px;
-}
-
-.search-tag-selector label, input {
-    cursor: pointer;
-}
-
-.research-btn {
-    text-align: center;
-}
-
-.research-btn button {
-    width: 60%;
-    font-size: 20px;
-    text-transform: uppercase;
-    padding: 5px;
-    border-radius: 20px;
-}
-
-.add-box {
+    background-color: var(--primary-bg);
     display: flex;
     flex-direction: column;
-    text-align: left;
-    margin-bottom: 5%;
-    font-size: 20px;
-}
-
-.add-box h2 {
-    margin-bottom: 2%;
-    font-size: 25px;
-}
-
-.add-tag-selector{
-    margin-bottom: 2%;
-    display: flex;
-    align-items: center;
+    gap: 2rem;
     width: 100%;
+    max-width: 900px;
+    margin-block: auto;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-.add-tag-selector P {
-    margin-right: 5px;
+/* ===== RESEARCH-BOX ===== */
+.header-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
 }
 
-.add-tag-selector label {
-    margin-right: 16px;
-    margin-left: 2px;
+.header-box > .title h1 {
+    font-size: clamp(2rem, 5vw + 0.5rem, 3rem);
+    text-align: center;
+    font-style: italic;
 }
 
-.add-tag-selector label, input {
+/* ===== FORMULÁRIOS (Pesquisa e Adicionar) ===== */
+
+.research-box form,
+.add-box form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* Labels e Indicações */
+.research-box .name label, 
+.research-box .search-tag-selector,
+.add-box .name label,
+.add-box .add-tag-selector,
+.add-box .data-box {
+    font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
+}
+
+/* Inputs de Texto */
+.research-box .name input,
+.add-box .name input {
+    width: 100%;
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.6rem;
+    font-family: inherit;
+    font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Tags */
+.research-box .tags-box,
+.add-box .tags-box {
+    display: flex;
+    flex-wrap: wrap;
+    text-align: center;
+    gap: 0.75rem;
+}
+
+.research-box .tags,
+.add-box .tags {
+    display: flex;
+    text-align: center;
+    gap: 0.25rem;
+}
+
+.research-box .tags input,
+.research-box .tags label,
+.add-box .tags input,
+.add-box .tags label {
     cursor: pointer;
 }
 
-.data-box input {
-    margin-left: 5px;
-    border-radius: 10px;
-    padding: 3px;
-    border: 0;
-    margin-bottom: 2%;
-    outline: none;
+/* Botões */
+
+.research-btn,
+.add-btn {
+    text-align: center;
 }
 
-
-#store-btn {
-    width: 20%;
-    font-size: 15px;
+.research-btn button,
+.add-btn button {
+    font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
+    font-family: inherit;
     text-transform: uppercase;
-    padding: 5px;
-    border-radius: 20px;
+    padding: 0.75rem clamp(1rem, 10vw, 5rem);
+    border-radius: 0.5rem;
+    border: 0;
+    cursor: pointer;
+    box-shadow:  0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
+/* Data */
+.data-box input{
+    font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
+    font-family: inherit;
+    padding: 0.6rem;
+    border-radius: 0.5rem;
+    border: 0;
+    cursor: pointer;
+    box-shadow:  0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== CARD DE TAREFAS ===== */
 .view-box {
     background-color: lightblue;
-    width: 100%;
     display: grid;
-    grid-template-columns: 50% 50%;
-    font-size: 23px;
-    max-height: 600px;
-    overflow: scroll;  
-    scrollbar-width: none;  
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+    overflow: auto;  
+    scrollbar-width: thin;  
+    gap: 1rem;
+    padding: 0.5rem;
+    max-height: 80vh;
+    font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
+    border-radius: 0.5rem;
 }
 
-.task-card {
-    margin: 10px;
-    background-color: #486582;
-    padding: 7px 7px 4px 7px;
-    box-shadow: 2px 2px 8px;
-    border-radius: 10px;
-    height: 250px;
-    cursor: pointer;
-}
 
-.task-card h3 {
-    font-size: 25px;
-    margin-bottom: 10px;
-    height: 30px;
-    overflow: hidden;
-}
-
-.task-card > .task-dscrpt {
-    padding: 3px 5px;
-    background-color: white;
-    height: 85px;
-    border-radius: 5px;
-    overflow: scroll;
-    line-break: anywhere;
-    scrollbar-width: none;
-    margin-bottom: 7px;
-}
-
-.task-card > .task-date {
-    margin-bottom: 5px;
-}
-
-.task-card > .task-tags {
-    margin-top: 5px;
-    margin-bottom: 5px;
-}
-
-.task-card > .task-tags span {
-    background-color: white;
-    margin: 0px 3px;
-    padding: 0px 4px;
-    border-radius:5px;
-}
-
-.task-btn {
+/* SEM TAREFAS */
+.sem-tarefa-msg {
+    color: var(--text-dark);
+    font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
     width: 100%;
-        
 }
 
-.task-btn button{
-    padding: 5px;
-    border-radius: 5px;
-    border: 0;
-    box-shadow: 1px 1px 5px;
-    cursor: pointer;
+/* COM TAREFAS */
+
+.task-card, .task-concluida {
+    background-color: var(--card-bg);
+    border-radius: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: clamp(0.8rem, 2vw + 0.5rem, 1.5rem);
+    min-height: 15rem;
+    transition: background-color 0.5s, opacity 0.3s;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+/* Titulo */
+.task-card h3, .task-concluida h3 {
+    white-space: nowrap;      
+    overflow: hidden;         
+    text-overflow: ellipsis;
+    color: #fff;
+    font-size: 1.2rem;
+    padding-bottom: 0.5rem;
+}
+
+/* Descrição */
+
+.task-dscrpt {
     background-color: white;
-    transition: background-color 0.3s;
-    font-weight: 600;
-    width: 80px;
-    margin-top: 10px;
-
-    
-}
-.task-del-btn {
-    margin: 0px 14px;
-}
-
-.task-del-btn:hover {
-    background-color: #ff6d6d;
+    border-radius: 0.5rem;
+    padding: 0.2rem;
+    overflow-y: auto;  
+    scrollbar-width: thin;
+    overflow-wrap: break-word;
+    min-height: 30%;
+    flex: 1;
+    max-height: 10rem;
+    color: var(--text-dark)
 }
 
-.task-finished-btn:hover {
-    background-color: #76f698;
+/* Tags */
+
+.task-tags {
+    display: flex;
+    flex-wrap: wrap;
+    text-align: center;
+    gap: 0.6rem;
 }
 
+.task-tags span,
+.task-tags p {
+    font-size: 0.8rem;
+    background-color: white;
+    padding: 0.3rem 0.5rem;
+    border-radius: 0.5rem;
+    color: var(--text-dark);
+}
+
+/* Botões */
+
+.task-btn{
+    display: flex;
+    gap: 0.75rem;
+    width: 100%;
+    margin-top: auto;
+}
+
+.task-btn button {
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.7rem;
+    border: 0;
+    transition: background-color 0.2s;
+    flex: 1;
+}
+
+.task-del-btn:hover {background-color: #ff6d6d;}
+.task-finished-btn:hover {background-color: #76f698;}
+
+
+/* Concluidas */
 .task-concluida {
-    background-color: #4b7d52;
-    color: #424b54;
+    background-color: var(--card-done-bg);
+    opacity: 0.7;
+}
+
+.task-concluida h3, 
+.task-concluida .task-dscrpt,
+.task-concluida .task-date,
+.task-concluida .task-tags span,
+.task-concluida .task-tags p{
+    color: var(--text-dark);
     text-decoration: line-through;
 }
 
+/* Acessibilidade nos botões */
+
+.research-btn button:focus-visible,
+.add-btn button:focus-visible,
+.task-btn button:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
 
 
+/* Acessibilidade nos cards*/
+
+.task-card:hover {
+    background-color: #2e5984;
+}
+
+.task-concluida:hover {
+    background-color: #377448;
+    opacity: 1;
+}
