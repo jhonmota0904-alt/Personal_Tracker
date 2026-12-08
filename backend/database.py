@@ -42,13 +42,14 @@ def salvar_tarefas(lista: list[tuple]) -> bool:
             con.close()
 
 
-def excluir_tarefa(ID: int) -> bool:
+def excluir_tarefa(ID: int) -> bool | None:
     con = None
     try:
         with sqlite3.connect('tarefas.db') as con:
             cur = con.cursor()
             cur.execute("DELETE FROM tarefa WHERE id = ?", (ID,))
-            return True
+
+            return True if cur.rowcount > 0 else None
 
     except Exception as erro:
         print("Erro ao excluir tarefa no banco de dados: ", erro)
@@ -112,20 +113,23 @@ def buscar_tarefas(nome: str = None, tags: str = None) -> list[dict]:
             con.close()
 
 
-def alterar_estado_tarefa(ID):
+def alterar_estado_tarefa(ID: int) -> bool | None:
     con = None
     try:
         with sqlite3.connect('tarefas.db') as con:
             cur = con.cursor()
 
             cur.execute("SELECT concluida FROM tarefa WHERE id = ?", (ID, ))
-            estado = cur.fetchall()
-            
+            estado = cur.fetchone()
+
+            if not estado:
+                return None
+
             para_completa = "UPDATE tarefa SET concluida = 1 WHERE id = ?"
             para_incompleta = "UPDATE tarefa SET concluida = 0 WHERE id = ?"
 
-            querry = para_completa if estado[0][0] == 0 else para_incompleta
-
+            querry = para_completa if estado[0] == 0 else para_incompleta
+          
             cur.execute(querry, (ID,))
             return True
 
@@ -152,4 +156,4 @@ def testing():
         if con:
             con.close()
 
-
+#testing()
