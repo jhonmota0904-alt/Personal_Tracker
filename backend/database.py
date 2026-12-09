@@ -1,11 +1,23 @@
 import sqlite3
 import json
+from services.logger import criar_logger
+from pathlib import Path
+from typing import Literal
+from paths import DB_PATH
 
+# Instnciando o logger
+logger = criar_logger(Path(__file__).stem)
 
+# Conexão com banco de dados
+def _conectar() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    return sqlite3.connect(DB_PATH)
+
+# Criação de tabela
 def create_tabel() -> None:
     con = None
     try:
-        with sqlite3.connect('tarefas.db') as con:
+        with _conectar() as con:
             cur = con.cursor()
             cur.execute('''
                 CREATE TABLE IF NOT EXISTS tarefa(
@@ -16,60 +28,66 @@ def create_tabel() -> None:
                     tags TEXT,
                     concluida INTEGER
                 )''')
+    except sqlite3.DatabaseError:
+        logger.exception("Erro ao criar tabela")
+    except Exception:
+        logger.exception("Erro inesperado")
 
-    except Exception as erro:
-        print("Erro ao criar tabela: ", erro)
     finally:
         if con:
             con.close()
 
-
+# OPERAÇÕES CRUDE
 def salvar_tarefas(lista: list[tuple]) -> bool:
     con = None
     try:
-        with sqlite3.connect('tarefas.db') as con:
+        with _conectar() as con:
             cur = con.cursor()
             cur.executemany('''
                 INSERT INTO tarefa (nome, descricao, data, tags, concluida) 
                 VALUES(?, ?, ?, ?, ?)''', lista)
             return True
 
-    except Exception as erro:
-        print("Erro ao salvar no banco de dados: ", erro)
+    except sqlite3.DatabaseError:
+        logger.exception("Erro ao salvar")
+        return False
+    except Exception:
+        logger.exception("Erro inesperado")
         return False
     finally:
         if con:
             con.close()
 
-
 def excluir_tarefa(ID: int) -> bool | None:
-    con = None
+    con = None    
     try:
-        with sqlite3.connect('tarefas.db') as con:
+        with _conectar() as con:
             cur = con.cursor()
             cur.execute("DELETE FROM tarefa WHERE id = ?", (ID,))
 
             return True if cur.rowcount > 0 else None
 
-    except Exception as erro:
-        print("Erro ao excluir tarefa no banco de dados: ", erro)
+    except sqlite3.DatabaseError:
+        logger.exception("Erro ao deletar")
+        return False
+    except Exception:
+        logger.exception("Erro inesperado")
         return False
     finally:
         if con:
-            con.close()
+            con.close() 
 
-
-def buscar_tarefas(nome: str = None, tags: str = None) -> list[dict]:
+def buscar_tarefas(nome: str | None = None, tags: str | None = None) -> list[dict] | Literal[False]:
     con = None
     try:
-        with sqlite3.connect('tarefas.db') as con:
+        with _conectar() as con:
             cur = con.cursor()
 
-            querry = "SELECT id, nome, descricao, data, tags, concluida FROM tarefa WHERE 1=1"
+            query = "SELECT id, nome, descricao, data, tags, concluida FROM tarefa WHERE 1=1"
             params = []
 
             if nome:
-                querry += " AND nome LIKE ?"
+                query += " AND nome LIKE ?"
                 params.append(f"%{nome}%")
 
             if tags:
@@ -82,16 +100,17 @@ def buscar_tarefas(nome: str = None, tags: str = None) -> list[dict]:
                         params.append(f'%"{t.strip()}"%')
 
                 if condicoes_tags:
-                    querry += " AND (" + " OR ".join(condicoes_tags) + ")"
+                    query += " AND (" + " OR ".join(condicoes_tags) + ")"
 
-            cur.execute(querry, tuple(params))
+            cur.execute(query, tuple(params))
             linhas = cur.fetchall()
 
             tarefas = []
             for linha in linhas:
                 try:
                     tags_lista = json.loads(linha[4]) if linha[4] else []
-                except:
+
+                except (json.JSONDecodeError, TypeError):
                     tags_lista = []
 
                 tarefas.append({
@@ -105,18 +124,20 @@ def buscar_tarefas(nome: str = None, tags: str = None) -> list[dict]:
 
             return tarefas
 
-    except Exception as erro:
-        print("Erro ao buscar tarefas: ", erro)
-        return []
+    except sqlite3.DatabaseError:
+        logger.exception("Erro ao buscar")
+        return False
+    except Exception:
+        logger.exception("Erro inesperado")
+        return False
     finally:
         if con:
             con.close()
 
-
 def alterar_estado_tarefa(ID: int) -> bool | None:
     con = None
     try:
-        with sqlite3.connect('tarefas.db') as con:
+        with _conectar() as con:
             cur = con.cursor()
 
             cur.execute("SELECT concluida FROM tarefa WHERE id = ?", (ID, ))
@@ -128,32 +149,18 @@ def alterar_estado_tarefa(ID: int) -> bool | None:
             para_completa = "UPDATE tarefa SET concluida = 1 WHERE id = ?"
             para_incompleta = "UPDATE tarefa SET concluida = 0 WHERE id = ?"
 
-            querry = para_completa if estado[0] == 0 else para_incompleta
+            query = para_completa if estado[0] == 0 else para_incompleta
           
-            cur.execute(querry, (ID,))
+            cur.execute(query, (ID,))
             return True
 
-    except Exception as erro:
-        print("Erro ao atualizar tarefa no banco de dados: ", erro)
+    except sqlite3.DatabaseError:
+        logger.exception("Erro ao atualizar")
+        return False
+    except Exception:
+        logger.exception("Erro inesperado")
         return False
     finally:
         if con:
             con.close()
 
-
-def testing():
-    con = None
-    try:
-        with sqlite3.connect('tarefas.db') as con:
-            cur = con.cursor()
-            cur.execute("SELECT * FROM tarefa")
-            print(cur.fetchall())
-
-    except Exception as erro:
-        print("Erro ao buscar tarefa no banco de dados: ", erro)
-
-    finally:
-        if con:
-            con.close()
-
-#testing()
