@@ -1,11 +1,11 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from datetime import datetime
-import database
+from backend import database
 import json
 import logging
 from logging.handlers import RotatingFileHandler
-from paths import LOGS_DIR
+from backend.paths import LOGS_DIR
 
 # Criando o app
 app = Flask(__name__)

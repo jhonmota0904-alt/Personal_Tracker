@@ -1,9 +1,9 @@
 import sqlite3
 import json
-from services.logger import criar_logger
 from pathlib import Path
 from typing import Literal
-from paths import DB_PATH
+from backend.paths import DB_PATH
+from backend.services.logger import criar_logger
 
 # Instnciando o logger
 logger = criar_logger(Path(__file__).stem)

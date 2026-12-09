@@ -1,6 +1,6 @@
 import logging
 from logging.handlers import RotatingFileHandler
-from paths import LOGS_DIR
+from backend.paths import LOGS_DIR
 
 def criar_logger(nome: str) -> logging.Logger:
     logger = logging.getLogger(nome)
