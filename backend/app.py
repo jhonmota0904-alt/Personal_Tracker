@@ -31,7 +31,7 @@ def listar_tarefas():
         
         nome = (nome_raw or "").strip()
         tags = (tags_raw or "").strip()
-
+                
         tarefas = database.buscar_tarefas(nome=nome, tags=tags)
 
         if tarefas is False:

@@ -6,8 +6,7 @@ def criar_logger(nome: str) -> logging.Logger:
     logger = logging.getLogger(nome)
     logger.setLevel(logging.INFO)
 
-    LOG_PATH = LOGS_DIR / f'{nome}'
-
+    LOG_PATH = LOGS_DIR / f'{nome}.log'
 
     if not logger.handlers:
         formato = logging.Formatter('[%(asctime)s] %(levelname)s em %(module)s: %(message)s', datefmt='%d/%m/%Y %H:%M:%S')

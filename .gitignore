@@ -227,3 +227,6 @@ __marimo__/
 
 # Logs
 logs/
+
+# .vscode
+.vscode/

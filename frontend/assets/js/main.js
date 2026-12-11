@@ -1,209 +1,247 @@
-function criarCard(tarefa) {
-    // 1. criar o container div com classe "task-card"
-    //    (const card = document.createElement("div"))
+let currentFilter = "";
+const btnSearch = document.getElementById('research');
+const btnAdd = document.getElementById('store-btn');
+
+function createTaskCard(task) {
+    // Task card
     const card = document.createElement('div');
     card.classList.add("task-card");
 
-    if (tarefa.concluida) {
-        card.classList.add("task-concluida");
+    if (task.concluida) {
+        card.classList.add("task-done");
     }
-    card.dataset.id = tarefa.id;
+    card.dataset.id = task.id;
 
-    // 2. criar cada filho (h3, span, div, p) e preencher com dados da tarefa
-    //    (atenção: usar .textContent, NÃO .innerHTML, para texto vindo do usuário)
-    const nome = document.createElement('h3');
-    nome.textContent = tarefa.nome;
+    // NAME
+    const name = document.createElement('h3');
+    name.textContent = task.nome;
 
-    const descricaoDiv = document.createElement('div');
-    descricaoDiv.classList.add('task-dscrpt');
+    // DESCRIPTION 
+    const descriptDiv = document.createElement('div');
+    descriptDiv.classList.add('task-dscrpt');
 
-    const descricao = document.createElement("p");
-    descricao.textContent = tarefa.descricao ? tarefa.descricao : "Sem descrição.";
-    descricaoDiv.append(descricao);
+    const descriptionNode = document.createElement("p");
+    descriptionNode.textContent = task.descricao ? task.descricao : "No description.";
+    descriptDiv.append(descriptionNode);
 
-    const data = document.createElement('span');
-    data.classList.add("task-date");
-    data.textContent = `Data: ${tarefa.data}`;
+    // DATE
+    const date = document.createElement('span');
+    date.classList.add("task-date");
+    date.textContent = `Date: ${task.data}`;
 
+    // TAGS
     const tagDiv = document.createElement('div');
     tagDiv.classList.add('task-tags');
 
-    // 2.1 adiciona cada tag dentro de um span de anexa elas dentro de tagDiv
-    if (tarefa.tags.length === 0) {
+    if (task.tags.length === 0) {
         const noTag = document.createElement('p');
         noTag.classList.add("no-tag-msg");
-        noTag.textContent = "Sem tags";
+        noTag.textContent = "No tags";
         tagDiv.append(noTag);
     }
     else {
-        for (const textoTag of tarefa.tags) {
+        for (const textoTag of task.tags) {
             const tag = document.createElement('span');
             tag.textContent = textoTag;
             tagDiv.append(tag);
         }
     }
-    // Div dos botões
-    const buttonDiv = document.createElement('div');
-    buttonDiv.classList.add("task-btn");
+    // BUTTONS
+    const buttonsDiv = document.createElement('div');
+    buttonsDiv.classList.add("task-btn");
 
-    // Botão de deletar
+    // delete button
     const deleteBtn = document.createElement('button');
-    deleteBtn.classList.add("task-del-btn")
-    deleteBtn.textContent = "EXCLUIR";
-    buttonDiv.append(deleteBtn);
+    deleteBtn.type = "button";
+    deleteBtn.classList.add("task-delete-btn");
+    deleteBtn.textContent = "DELETE";
+    buttonsDiv.append(deleteBtn);
 
-    // Botão para marcar como concluido
-    const concluirBtn = document.createElement('button');
-    concluirBtn.classList.add("task-finished-btn");
-    concluirBtn.textContent = tarefa.concluida? "CONTINUAR" : "FINALIZAR";
-    buttonDiv.append(concluirBtn);
+    // finish ou continue button
+    const finishBtn = document.createElement('button');
+    finishBtn.type = "button"; 
+    finishBtn.classList.add("task-done-btn");
+    finishBtn.textContent = task.concluida? "CONTINUE" : "FINISH";
+    buttonsDiv.append(finishBtn);
     
-    // 4. aninhar os filhos dentro do card (appendChild)
-    card.append(nome, descricaoDiv, data, tagDiv, buttonDiv);
-
-    // 5. devolver o card
+    // PUTTING ELEMENTS IN THE CORRECT ORDER INSIDE 'card'
+    card.append(name, descriptDiv, date, tagDiv, buttonsDiv);
     return card;
 }
 
-function renderizarTarefas(lista) {
-    // 1. selecionar o container .view-box e guardar numa variável
-    //    (dica: const viewBox = document.querySelector(".view-box"))
+function renderTasks(taskList) {
     const viewBox = document.querySelector('.view-box');
-
-    // 2. limpar a tela antes de desenhar as novas tarefas
-    //    (viewBox.innerHTML = "")
-    viewBox.innerHTML = "";
-
-    if (lista.length === 0) {
-        const mensagemVazia = document.createElement('p');
-        mensagemVazia.classList.add("sem-tarefa-msg")
-        mensagemVazia.textContent = "Nenhuma tarefa encontrada. Que tal criar uma nova ou mudar o filtro?";
-        viewBox.append(mensagemVazia);
-        return; 
-    }
-
-    // 3. para cada tarefa da lista:
-    //    - chamar criarCard(tarefa)
-    //    - fazer appendChild no viewBox
-    //    (dica: lista.forEach(tarefa => { ... }))
-    lista.forEach((tarefa) => {
-        const element = criarCard(tarefa);
-        viewBox.append(element);
+    viewBox.replaceChildren();
+    
+    // ADDS TASKS TO .view-box
+    taskList.forEach((task) => {
+        const taskCard = createTaskCard(task);
+        viewBox.append(taskCard);
     });
 }
 
-async function adicionarTarefa(evento) {
-    // 1. Impedir que a página recarregue (event.preventDefault)
-    evento.preventDefault();
-    // 2. Capturar os valores digitados no form (nome, data, descrição)
-    const name = document.getElementById("task-name").value;
-    const date = document.getElementById("task-date").value;
-    const description = document.getElementById("task-description").value;
+function renderMessage(message, type) {
+    const viewBox = document.querySelector('.view-box');
+    viewBox.replaceChildren();
 
-    // 3. Capturar as tags marcadas 
-    const selectedTags = Array.from(
-        document.querySelectorAll('#form-add .tags-box input:checked'),
-        checkbox => checkbox.value
-    );
+    // ADDS A MESSAGE TO .view-box
+    const msg = document.createElement('p');
+    msg.classList.add(`${type}-message`);
+    msg.textContent = message;
+    viewBox.append(msg)
+}
+
+async function addTask(event) {
+    event.preventDefault();
+
+    // KEEPS FROM RUNNING MUTIPLE TIMES
+    if (btnAdd.disabled) return;
+    btnAdd.disabled = true;
+
+    try {
+        // USER VALUES
+        const name = document.getElementById("task-name").value;
+        const date = document.getElementById("task-date").value;
+        const description = document.getElementById("task-description").value;
+
+        const selectedTags = Array.from(
+            document.querySelectorAll('#form-add .tags-box input:checked'),
+            checkbox => checkbox.value
+        );
+        
+        // TASK OBJECT
+        const newTask = {
+            nome: name,
+            descricao: description,
+            data: date,
+            tags: selectedTags, 
+            concluida: false
+        }
+
+        // SAVING IN DATABASE
+        const APIResponse = await addTaskAPI(newTask);
+
+        if (!APIResponse) {
+            renderMessage("OPS! Something went wrong in SAVING the task.", "error");
+            return;
+        } 
+        await loadPage(currentFilter);
+        event.target.reset();
+
+    } finally {
+        btnAdd.disabled = false;
+    }
+}
+
+async function deleteTask(id) {
+    const userConfirmation = confirm("This will PERMANENTLY delete the selected task. Are you sure you want to continue?");
     
-    // 4. Montar o objeto novaTarefa
-    const novaTarefa = {
-        nome: name,
-        descricao: description,
-        data: date,
-        tags: selectedTags, 
-        concluida: false
-    }
-
-    // 5. Lógica de salvar: carregar lista -> adicionar novaTarefa -> salvar lista
-    const sucesso = await adicionarTarefaAPI(novaTarefa);
-
-    if (sucesso) {
-        // 6. Atualizar a tela (renderizar)
-        await iniciarApp();
-        // 7. Limpar o formulário
-        evento.target.reset();
+    // NO MISS CLICKING
+    if (!userConfirmation) return;
+   
+    const APIResponse = await deleteTaskAPI(id);
+    if (APIResponse) {
+        await loadPage(currentFilter);
     } else {
-        alert("Erro ao salvar tarefa no servidor")
+        renderMessage("OPS! Something went wrong in DELETING the task.", "error");
     }
 }
 
-async function excluirTarefa(ID) {
-    const confirmacao = confirm("Tem certeza que quer excluir essa tarefa?");
-    if (!confirmacao) return;
+async function toggleTask(id) {
+    const APIResponse = await toggleTaskAPI(id);
 
-    const sucesso = await excluirTarefaAPI(ID);
-
-    if (sucesso) {
-        await iniciarApp();
+    if (APIResponse) {
+        await loadPage(currentFilter);
     } else {
-        alert("Erro ao excluir tarefa do sevidor")
+        renderMessage("OPS! Something went wrong in UPDATING the task.", "error");
     }
 }
 
-async function toggleTarefa(id) {
-    const sucesso = await toggleConcluirAPI(id);
-
-    if (sucesso) {
-        await iniciarApp();
-    } else {
-        alert("Erro ao marcar tarefa como concluida")
-    }
-}
-
-async function filtrarTarefas(evento) {
-    // 1. Impedir a página de recarregar (preventDefault)
-    evento.preventDefault();
-
-    // 2. Capturar o que foi digitado no input de busca (#user-input)
-    //    (Dica: use .toLowerCase() para buscar sem diferenciar maiúsculas de minúsculas)
+async function filterTask(event) {
+    event.preventDefault();
+    // GETTING NAME
     const userInput = document.querySelector('#user-input').value.toLowerCase();
 
-    // 3. Capturar as tags de filtro que estão marcadas (#a, #b, #c)
-    //    (É a mesma lógica de array que você usou no form de adicionar)
+    // GETTING TAGS
     const selectedTags = Array.from(
         document.querySelectorAll('#form-search .tags-box input:checked'),
         checkbox => checkbox.value
     );
+    const tagToString = selectedTags.join(",");
 
-    const tagString = selectedTags.join(",");
-  
-    const variaveis = `?nome=${encodeURIComponent(userInput)}&tags=${encodeURIComponent(tagString)}`;
-    const listaFiltrada = await buscarTarefasAPI(variaveis);
-
-    // 5. Atualizar a tela: renderizarTarefas(listaFiltrada)
-    renderizarTarefas(listaFiltrada);
+    // SETS THE GLOBAL CURRENT FILTER
+    currentFilter = `?nome=${encodeURIComponent(userInput)}&tags=${encodeURIComponent(tagToString)}`;
+    await loadPage(currentFilter);   
 }
 
-async function iniciarApp() {
-    const tarefasDoServidor = await buscarTarefasAPI();
-    renderizarTarefas(tarefasDoServidor);
+async function loadPage(filter = "") {
+    btnSearch.disabled = true
+
+    // LOADING AS DEFAULT STATE
+    renderMessage("Loading...", "loading");
+
+    try {
+        const serverTasks = await searchTasksAPI(filter);
+
+        // ERROR STATE
+        if (!serverTasks.success) {
+            renderMessage("OPS! Something went wrong in GETTING the tasks.", "error");
+            return;
+        }
+        // EMPTY STATE
+        if (serverTasks.data.length === 0) {
+            renderMessage("No tasks were found. What about adding a new one?", "empty");
+            return;
+        }
+
+        // NORMAL STATE
+        renderTasks(serverTasks.data);
+    } finally {
+        btnSearch.disabled = false;
+    }
 }
 
+document.getElementById("form-add").addEventListener("submit", addTask);
 
+document.getElementById("form-search").addEventListener("submit", filterTask);
 
-document.getElementById("form-add").addEventListener("submit", adicionarTarefa);
-
-document.getElementById("form-search").addEventListener("submit", filtrarTarefas);
-
-document.querySelector('.view-box').addEventListener('click', (evento) => {
-    const botaoExcluir = evento.target.closest('.task-del-btn');
-    const botaoConcluir = evento.target.closest('.task-finished-btn');
+document.querySelector('.view-box').addEventListener('click', async (event) => {
+    // CARDS BUTTONS
+    const btnDelete = event.target.closest('.task-delete-btn');
+    const btnToggle = event.target.closest('.task-done-btn');
     
-    if (botaoExcluir) { // Se o clique foi no botão (ou em algo dentro dele)
-        const card = botaoExcluir.closest('.task-card');
-        const ID = card.dataset.id;
-        excluirTarefa(ID);
+    if (btnDelete) { 
+        if (btnDelete.disabled) return;
+        btnDelete.disabled = true;
+        try {
+            const card = btnDelete.closest('.task-card');
+            await deleteTask(card.dataset.id);
+        } catch (error) {
+            console.error("Error while deleting:", error);
+            renderMessage("OPS! Unexpected error.", "error");
+        } finally {
+            btnDelete.disabled = false;
+        }
     }
 
-    else if (botaoConcluir) {
-        const card = botaoConcluir.closest('.task-card');
-        const ID = card.dataset.id;
-        toggleTarefa(ID);
+    else if (btnToggle) {
+        if (btnToggle.disabled) return;
+        btnToggle.disabled = true;
+        try {
+            const card = btnToggle.closest('.task-card');
+            await toggleTask(card.dataset.id);
+        } catch (error) {
+            console.error("Error while toggling:", error);
+            renderMessage("OPS! Unexpected error.", "error");
+        } finally {
+            btnToggle.disabled = false;
+        }
+
     }
 });
 
-iniciarApp();
+// LODING INITIAL PAGE
+loadPage();
 
 
 

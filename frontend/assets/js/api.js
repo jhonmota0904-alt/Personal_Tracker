@@ -1,52 +1,61 @@
 const URL_API = "http://127.0.0.1:5000/tarefas";
 
-async function buscarTarefasAPI(filtros = "") {
+async function searchTasksAPI(filter = "") {
     try {
-        const resposta = await fetch(URL_API + filtros);
+        const serverResponse = await fetch(URL_API + filter);
 
-        if (!resposta) {
-            throw new Error("Erro na requisição: "  + resposta.status);
+        if (!serverResponse.ok) {
+            let error;
+            try {error = await serverResponse.json();} catch {error = `HTTP ${serverResponse.status}`;}
+            return {success: false, data: [], error}
         }
 
-        const dados = await resposta.json();
-        return dados;
+        const data = await serverResponse.json();
+        return {
+            success: true,
+            data
+        };
+       
 
-    } catch (erro) {
-        console.log(erro);
-        return [];
+    } catch (error) {
+        return {
+            success: false,
+            data: [],
+            error: error.message
+        }
     }
 }
 
-async function adicionarTarefaAPI(tarefa) {
+async function addTaskAPI(task) {
     try{
-        const resposta = await fetch(URL_API, {
+        const serverResponse = await fetch(URL_API, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(tarefa)
+            body: JSON.stringify(task)
         });
-        return resposta.ok;
-    } catch (erro) {
-        console.error("Erro ao adicionar:", erro);
+        return serverResponse.ok;
+    } catch (error) {
+        console.error("Unexpected error in adding to database:", error);
         return false;
     }
 }
 
-async function toggleConcluirAPI(id) {
+async function toggleTaskAPI(id) {
     try {
-        const resposta = await fetch(`${URL_API}/${id}`, {method: 'POST'});
-        return resposta.ok;
-    } catch (erro) {
-        console.error("Erro ao editar tarefa:", erro);
+        const serverResponse = await fetch(`${URL_API}/${id}`, {method: 'POST'});
+        return serverResponse.ok;
+    } catch (error) {
+        console.error("Unexpected error in updating task in database:", error);
         return false;
     }
 }
 
-async function excluirTarefaAPI(id) {
+async function deleteTaskAPI(id) {
     try {
-        const resposta = await fetch(`${URL_API}/${id}`, {method: 'DELETE'});
-        return resposta.ok;
-    } catch (erro) {
-        console.error("Erro ao excluir tarefa:", erro);
+        const serverResponse = await fetch(`${URL_API}/${id}`, {method: 'DELETE'});
+        return serverResponse.ok;
+    } catch (error) {
+        console.error("Unexpected error in removing from database:", error);
         return false;
     }
 }

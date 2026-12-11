@@ -10,7 +10,6 @@ logger = criar_logger(Path(__file__).stem)
 
 # Conexão com banco de dados
 def _conectar() -> sqlite3.Connection:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     return sqlite3.connect(DB_PATH)
 
 # Criação de tabela

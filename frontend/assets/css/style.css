@@ -1,17 +1,17 @@
-/* ===== VARIÁVEIS ===== */
+/* ===== VARIABLES ===== */
 :root {
     --primary-bg: #778899;
     --card-bg: #486582;
-    --card-bg-highlight: #2e5984;
+    --card-bg-hover: #2e5984;
     --card-done-bg: #517e5e;
-    --card-done-highlite: #377448;
+    --card-done-hover: #377448;
     --text-dark: #394149;
+    --text-red: #f54040;
     --outline-color: #041e55;
     --del-btn-hover: #ff6d6d;
     --finish-btn-hover: #76f698;
-    --info-background: #d1dbf4;
-    --cards-box-background: #add8e6;
-
+    --card-element-bg: #d1dbf4;
+    --cards-box-bg: #add8e6;
 }
 
 /* ===== RESET ===== */
@@ -57,7 +57,7 @@ body {
     font-style: italic;
 }
 
-/* ===== FORMULÁRIOS (Pesquisa e Adicionar) ===== */
+/* ===== FORMS ( search and add) ===== */
 
 .research-box form,
 .add-box form {
@@ -66,7 +66,7 @@ body {
     gap: 0.75rem;
 }
 
-/* Labels e Indicações */
+/* Labels */
 .research-box .name label, 
 .research-box .search-tag-selector,
 .add-box .name label,
@@ -75,7 +75,7 @@ body {
     font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
 }
 
-/* Inputs de Texto */
+/* text inputs */
 .research-box .name input,
 .add-box .name input {
     width: 100%;
@@ -110,7 +110,7 @@ body {
     cursor: pointer;
 }
 
-/* Botões */
+/* buttons */
 
 .research-btn,
 .add-btn {
@@ -129,7 +129,7 @@ body {
     box-shadow:  0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
-/* Data */
+/* Date */
 .data-box input{
     font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
     font-family: inherit;
@@ -140,9 +140,9 @@ body {
     box-shadow:  0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
-/* ===== CARD DE TAREFAS ===== */
+/* ===== TASK CARD ===== */
 .view-box {
-    background-color: var(--cards-box-background);
+    background-color: var(--cards-box-bg);
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
     overflow: auto;  
@@ -155,16 +155,24 @@ body {
 }
 
 
-/* SEM TAREFAS */
-.sem-tarefa-msg {
+/* STATE MESSAGES */
+.loading-message, .empty-message {
     color: var(--text-dark);
     font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
     width: 100%;
+    font-weight: 600;
 }
 
-/* COM TAREFAS */
+.error-message {
+    color: var(--text-red);
+    font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
+    width: 100%;
+    font-weight: 600;
+}
 
-.task-card, .task-concluida {
+/* CARDS */
+
+.task-card, .task-done {
     background-color: var(--card-bg);
     border-radius: 1rem;
     display: flex;
@@ -172,21 +180,21 @@ body {
     gap: 0.6rem;
     padding: clamp(0.8rem, 2vw + 0.5rem, 1.5rem);
     min-height: 15rem;
-    transition: background-color 0.5s, opacity 0.3s;
+    transition: background-color 0.5s;
     box-shadow: 0 4px 6px rgba(0,0,0,0.2);
 }
 
-/* Titulo */
-.task-card h3, .task-concluida h3 {
+/* title */
+.task-card h3, .task-done h3 {
     white-space: nowrap;      
     overflow: hidden;         
     text-overflow: ellipsis;
-    color: var(--info-background);
+    color: var(--card-element-bg);
     font-size: 1.2rem;
     padding-bottom: 0.5rem;
 }
 
-/* Descrição */
+/* Description*/
 
 .task-dscrpt {
     background-color: white;
@@ -213,13 +221,13 @@ body {
 .task-tags span,
 .task-tags p {
     font-size: 0.8rem;
-    background-color: var(--info-background);
+    background-color: var(--card-element-bg);
     padding: 0.3rem 0.5rem;
     border-radius: 0.5rem;
     color: var(--text-dark);
 }
 
-/* Botões */
+/* buttons */
 
 .task-btn{
     display: flex;
@@ -239,26 +247,25 @@ body {
     flex: 1;
 }
 
-.task-del-btn:hover {background-color: var(--del-btn-hover);}
-.task-finished-btn:hover {background-color: var(--finish-btn-hover);}
+.task-delete-btn:hover {background-color: var(--del-btn-hover);}
+.task-done-btn:hover {background-color: var(--finish-btn-hover);}
 
 
-/* Concluidas */
-.task-concluida {
+/* taks done */
+.task-done {
     background-color: var(--card-done-bg);
-    opacity: 0.7;
 }
 
-.task-concluida h3, 
-.task-concluida .task-dscrpt,
-.task-concluida .task-date,
-.task-concluida .task-tags span,
-.task-concluida .task-tags p{
+.task-done h3, 
+.task-done .task-dscrpt,
+.task-done .task-date,
+.task-done .task-tags span,
+.task-done .task-tags p{
     color: var(--text-dark);
     text-decoration: line-through;
 }
 
-/* Acessibilidade nos botões */
+/* buttons accessibility */
 
 .research-btn button:focus-visible,
 .add-btn button:focus-visible,
@@ -267,14 +274,12 @@ body {
     outline-offset: 2px;
 }
 
-
-/* Acessibilidade nos cards*/
+/* cards hover efect */
 
 .task-card:hover {
-    background-color: var(--card-bg-highlight);
+    background-color: var(--card-bg-hover);
 }
 
-.task-concluida:hover {
-    background-color: var(--card-done-highlight);
-    opacity: 1;
+.task-done:hover {
+    background-color: var(--card-done-hover);
 }
