@@ -155,7 +155,7 @@ def delete_task_router(id: int):
         db_response = database.delete_task(id)
 
         if db_response is None:
-            return jsonify({"fail": f"No item with id-{id} found."}), 404
+            return jsonify({"fail": f"No item with id-{id} found"}), 404
         elif db_response is False:
             return jsonify({"error": "Internal error in deleting the data"}), 500
         else:

@@ -17,12 +17,12 @@ function createTaskCard(task) {
     name.textContent = task.name;
 
     // DESCRIPTION 
-    const descriptDiv = document.createElement('div');
-    descriptDiv.classList.add('task-dscrpt');
+    const descriptionDiv = document.createElement('div');
+    descriptionDiv.classList.add('task-description');
 
     const descriptionNode = document.createElement("p");
     descriptionNode.textContent = task.description ? task.description : "No description.";
-    descriptDiv.append(descriptionNode);
+    descriptionDiv.append(descriptionNode);
 
     // DATE
     const date = document.createElement('span');
@@ -65,7 +65,7 @@ function createTaskCard(task) {
     buttonsDiv.append(finishBtn);
     
     // PUTTING ELEMENTS IN THE CORRECT ORDER INSIDE 'card'
-    card.append(name, descriptDiv, date, tagDiv, buttonsDiv);
+    card.append(name, descriptionDiv, date, tagDiv, buttonsDiv);
     return card;
 }
 
