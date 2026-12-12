@@ -1,1 +1,0 @@
-# a = [("tag errada", "descrisao", "2000-11-01", "['a]", 1)]
