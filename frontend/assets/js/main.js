@@ -7,27 +7,27 @@ function createTaskCard(task) {
     const card = document.createElement('div');
     card.classList.add("task-card");
 
-    if (task.concluida) {
+    if (task.done) {
         card.classList.add("task-done");
     }
     card.dataset.id = task.id;
 
     // NAME
     const name = document.createElement('h3');
-    name.textContent = task.nome;
+    name.textContent = task.name;
 
     // DESCRIPTION 
     const descriptDiv = document.createElement('div');
     descriptDiv.classList.add('task-dscrpt');
 
     const descriptionNode = document.createElement("p");
-    descriptionNode.textContent = task.descricao ? task.descricao : "No description.";
+    descriptionNode.textContent = task.description ? task.description : "No description.";
     descriptDiv.append(descriptionNode);
 
     // DATE
     const date = document.createElement('span');
     date.classList.add("task-date");
-    date.textContent = `Date: ${task.data}`;
+    date.textContent = `Date: ${task.date}`;
 
     // TAGS
     const tagDiv = document.createElement('div');
@@ -40,9 +40,9 @@ function createTaskCard(task) {
         tagDiv.append(noTag);
     }
     else {
-        for (const textoTag of task.tags) {
+        for (const tagString of task.tags) {
             const tag = document.createElement('span');
-            tag.textContent = textoTag;
+            tag.textContent = tagString;
             tagDiv.append(tag);
         }
     }
@@ -61,7 +61,7 @@ function createTaskCard(task) {
     const finishBtn = document.createElement('button');
     finishBtn.type = "button"; 
     finishBtn.classList.add("task-done-btn");
-    finishBtn.textContent = task.concluida? "CONTINUE" : "FINISH";
+    finishBtn.textContent = task.done? "CONTINUE" : "FINISH";
     buttonsDiv.append(finishBtn);
     
     // PUTTING ELEMENTS IN THE CORRECT ORDER INSIDE 'card'
@@ -94,7 +94,7 @@ function renderMessage(message, type) {
 async function addTask(event) {
     event.preventDefault();
 
-    // KEEPS FROM RUNNING MUTIPLE TIMES
+    // KEEPS FROM RUNNING MULTIPLE TIMES
     if (btnAdd.disabled) return;
     btnAdd.disabled = true;
 
@@ -111,11 +111,11 @@ async function addTask(event) {
         
         // TASK OBJECT
         const newTask = {
-            nome: name,
-            descricao: description,
-            data: date,
+            name: name,
+            description: description,
+            date: date,
             tags: selectedTags, 
-            concluida: false
+            done: false
         }
 
         // SAVING IN DATABASE
@@ -170,7 +170,7 @@ async function filterTask(event) {
     const tagToString = selectedTags.join(",");
 
     // SETS THE GLOBAL CURRENT FILTER
-    currentFilter = `?nome=${encodeURIComponent(userInput)}&tags=${encodeURIComponent(tagToString)}`;
+    currentFilter = `?name=${encodeURIComponent(userInput)}&tags=${encodeURIComponent(tagToString)}`;
     await loadPage(currentFilter);   
 }
 
@@ -240,7 +240,7 @@ document.querySelector('.view-box').addEventListener('click', async (event) => {
     }
 });
 
-// LODING INITIAL PAGE
+// LOADING INITIAL PAGE
 loadPage();
 
 

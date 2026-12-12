@@ -3,161 +3,161 @@ import json
 from pathlib import Path
 from typing import Literal
 from backend.paths import DB_PATH
-from backend.services.logger import criar_logger
+from backend.services.logger import create_logger
 
-# Instnciando o logger
-logger = criar_logger(Path(__file__).stem)
+# Addressing logger
+logger = create_logger(Path(__file__).stem)
 
-# Conexão com banco de dados
-def _conectar() -> sqlite3.Connection:
+# Connection with database
+def _db_connect() -> sqlite3.Connection:
     return sqlite3.connect(DB_PATH)
 
-# Criação de tabela
-def create_tabel() -> None:
+# Creating table
+def create_table() -> None:
     con = None
     try:
-        with _conectar() as con:
+        with _db_connect() as con:
             cur = con.cursor()
             cur.execute('''
-                CREATE TABLE IF NOT EXISTS tarefa(
+                CREATE TABLE IF NOT EXISTS task(
                     id INTEGER PRIMARY KEY NOT NULL,
-                    nome TEXT NOT NULL,
-                    descricao TEXT,
-                    data TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    description TEXT,
+                    date TEXT NOT NULL,
                     tags TEXT,
-                    concluida INTEGER
+                    done INTEGER
                 )''')
     except sqlite3.DatabaseError:
-        logger.exception("Erro ao criar tabela")
+        logger.exception("Error in creating the table")
     except Exception:
-        logger.exception("Erro inesperado")
+        logger.exception("Unexpected error in creating the table")
 
     finally:
         if con:
             con.close()
 
-# OPERAÇÕES CRUDE
-def salvar_tarefas(lista: list[tuple]) -> bool:
+# CRUDE operations
+def save_task(task_list: list[tuple]) -> bool:
     con = None
     try:
-        with _conectar() as con:
+        with _db_connect() as con:
             cur = con.cursor()
             cur.executemany('''
-                INSERT INTO tarefa (nome, descricao, data, tags, concluida) 
-                VALUES(?, ?, ?, ?, ?)''', lista)
+                INSERT INTO task (name, description, date, tags, done) 
+                VALUES(?, ?, ?, ?, ?)''', task_list)
             return True
 
     except sqlite3.DatabaseError:
-        logger.exception("Erro ao salvar")
+        logger.exception("Error in saving the task")
         return False
     except Exception:
-        logger.exception("Erro inesperado")
+        logger.exception("Unexpected error in saving the task")
         return False
     finally:
         if con:
             con.close()
 
-def excluir_tarefa(ID: int) -> bool | None:
+def delete_task(id: int) -> bool | None:
     con = None    
     try:
-        with _conectar() as con:
+        with _db_connect() as con:
             cur = con.cursor()
-            cur.execute("DELETE FROM tarefa WHERE id = ?", (ID,))
+            cur.execute("DELETE FROM task WHERE id = ?", (id,))
 
             return True if cur.rowcount > 0 else None
 
     except sqlite3.DatabaseError:
-        logger.exception("Erro ao deletar")
+        logger.exception("Error in deleting the task")
         return False
     except Exception:
-        logger.exception("Erro inesperado")
+        logger.exception("Unexpected error in deleting the task")
         return False
     finally:
         if con:
             con.close() 
 
-def buscar_tarefas(nome: str | None = None, tags: str | None = None) -> list[dict] | Literal[False]:
+def get_tasks(name: str | None = None, tags: str | None = None) -> list[dict] | Literal[False]:
     con = None
     try:
-        with _conectar() as con:
+        with _db_connect() as con:
             cur = con.cursor()
 
-            query = "SELECT id, nome, descricao, data, tags, concluida FROM tarefa WHERE 1=1"
+            query = "SELECT id, name, description, date, tags, done FROM task WHERE 1=1"
             params = []
 
-            if nome:
-                query += " AND nome LIKE ?"
-                params.append(f"%{nome}%")
+            if name:
+                query += " AND name LIKE ?"
+                params.append(f"%{name}%")
 
             if tags:
-                lista_tags = tags.split(",")
-                condicoes_tags = []
+                tags_list = tags.split(",")
+                query_condition_tag = []
 
-                for t in lista_tags:
+                for t in tags_list:
                     if t.strip():
-                        condicoes_tags.append("tags LIKE ?")
+                        query_condition_tag.append("tags LIKE ?")
                         params.append(f'%"{t.strip()}"%')
 
-                if condicoes_tags:
-                    query += " AND (" + " OR ".join(condicoes_tags) + ")"
+                if query_condition_tag:
+                    query += " AND (" + " OR ".join(query_condition_tag) + ")"
 
             cur.execute(query, tuple(params))
-            linhas = cur.fetchall()
+            lines = cur.fetchall()
 
-            tarefas = []
-            for linha in linhas:
+            tasks = []
+            for line in lines:
                 try:
-                    tags_lista = json.loads(linha[4]) if linha[4] else []
+                    parsed_tags = json.loads(line[4]) if line[4] else []
 
                 except (json.JSONDecodeError, TypeError):
-                    tags_lista = []
+                    parsed_tags = []
 
-                tarefas.append({
-                    "id": linha[0],
-                    "nome": linha[1],
-                    "descricao": linha[2],
-                    "data": linha[3],
-                    "tags": tags_lista,
-                    "concluida": bool(linha[5]),
+                tasks.append({
+                    "id": line[0],
+                    "name": line[1],
+                    "description": line[2],
+                    "date": line[3],
+                    "tags": parsed_tags,
+                    "done": bool(line[5]),
                 })
 
-            return tarefas
+            return tasks
 
     except sqlite3.DatabaseError:
-        logger.exception("Erro ao buscar")
+        logger.exception("Error in getting tasks")
         return False
     except Exception:
-        logger.exception("Erro inesperado")
+        logger.exception("Unexpected error in getting tasks")
         return False
     finally:
         if con:
             con.close()
 
-def alterar_estado_tarefa(ID: int) -> bool | None:
+def toggle_status(id: int) -> bool | None:
     con = None
     try:
-        with _conectar() as con:
+        with _db_connect() as con:
             cur = con.cursor()
 
-            cur.execute("SELECT concluida FROM tarefa WHERE id = ?", (ID, ))
-            estado = cur.fetchone()
+            cur.execute("SELECT done FROM task WHERE id = ?", (id, ))
+            status = cur.fetchone()
 
-            if not estado:
+            if not status:
                 return None
 
-            para_completa = "UPDATE tarefa SET concluida = 1 WHERE id = ?"
-            para_incompleta = "UPDATE tarefa SET concluida = 0 WHERE id = ?"
+            done = "UPDATE task SET done = 1 WHERE id = ?"
+            in_work = "UPDATE task SET done = 0 WHERE id = ?"
 
-            query = para_completa if estado[0] == 0 else para_incompleta
+            query = done if status[0] == 0 else in_work
           
-            cur.execute(query, (ID,))
+            cur.execute(query, (id,))
             return True
 
     except sqlite3.DatabaseError:
-        logger.exception("Erro ao atualizar")
+        logger.exception("Error in updating the task")
         return False
     except Exception:
-        logger.exception("Erro inesperado")
+        logger.exception("Unexpected error in updating the task")
         return False
     finally:
         if con:

@@ -1,4 +1,4 @@
-const URL_API = "http://127.0.0.1:5000/tarefas";
+const URL_API = "http://127.0.0.1:5000/tasks";
 
 async function searchTasksAPI(filter = "") {
     try {
