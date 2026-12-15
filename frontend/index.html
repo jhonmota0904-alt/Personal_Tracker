@@ -1,29 +1,29 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="assets/css/style.css">
-    <title>Gerenciador de tarefas</title>
+    <title>Task manager</title>
 </head>
 <body>
     <div class="main">
         <div class="header-box">
 
             <div class="title">
-                <h1>Gerenciador de Tarefas</h1>
+                <h1>Task Manager</h1>
             </div>
 
             <div class="research-box">
                 <form id="form-search">
                     
                     <div class="name">
-                        <label for="user-input">Nome:</label>
-                        <input type="text" id="user-input" class="text-input" placeholder="Ex: Estudar matemática">
+                        <label for="user-input">Name:</label>
+                        <input type="text" id="user-input" class="text-input" placeholder="Ex: Talk to mom">
                     </div>
 
                     <div class="search-tag-selector">
-                        <p>Categorias:</p>
+                        <p>Categories:</p>
 
                         <div class="tags-box">
                             <div class="tags">
@@ -44,7 +44,7 @@
                     </div>
 
                     <div class="research-btn">
-                        <button id="research" type="submit">filtrar</button>
+                        <button id="research" type="submit">Filter</button>
                     </div>
 
                 </form>
@@ -53,17 +53,17 @@
        
         <div class="add-box">
 
-            <h2>Adicionar nova tarefa</h2>
+            <h2>Add new task</h2>
 
             <form id="form-add">
 
                 <div class="name">
-                    <label for="task-name">Nome:</label>
-                    <input type="text" id="task-name" class="text-input" placeholder="Ex: Fazer as compras" required>
+                    <label for="task-name">Name:*</label>
+                    <input type="text" id="task-name" class="text-input" placeholder="Ex: Groceries" required>
                 </div>
 
                 <div class="add-tag-selector">
-                    <p>Categorias:</p>
+                    <p>Categories:</p>
                     
                     <div class="tags-box">
                         <div class="tags">
@@ -84,16 +84,16 @@
                 </div>
                 
                 <div class="data-box">
-                    <label for="task-date">Data:</label>
+                    <label for="task-date">Date:*</label>
                     <input type="date"  id="task-date" required>
                 </div>
                 <div class="name">
-                    <label for="task-description">Descrição:</label>
-                    <input type="text" id="task-description" class="text-input" placeholder="Ex: Comprar leite, óleo...">
+                    <label for="task-description">Description:</label>
+                    <input type="text" id="task-description" class="text-input" placeholder="Ex: Buy milk, butter, bread...">
                 </div>
                 
                 <div class="add-btn">
-                    <button id="store-btn" type="submit">Adicionar</button>
+                    <button id="store-btn" type="submit">Add</button>
                 </div>
                 
                     
@@ -105,8 +105,12 @@
       
         </div>
     </div>
-    
+    <div id="toast-box" aria-live="polite" aria-atomic="false"></div>
+   
+    <script src="assets/js/notifications.js"></script>
     <script src="assets/js/api.js"></script>
     <script src="assets/js/main.js"></script>
+    <script src="https://kit.fontawesome.com/3d297f2a2b.js" crossorigin="anonymous"></script>
+
 </body>
 </html>

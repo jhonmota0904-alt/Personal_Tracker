@@ -169,7 +169,7 @@ def test_toggle_with_valid_id(client, valid_task_payload):
     client.post('/tasks', json=valid_task_payload)
     task_id = client.get('/tasks').json[0]["id"]
 
-    response = client.post(f'/tasks/{task_id}')
+    response = client.patch(f'/tasks/{task_id}')
 
     assert response.status_code == 200
     assert f"Item with id-{task_id} updated" in response.json["message"] 
@@ -177,7 +177,7 @@ def test_toggle_with_valid_id(client, valid_task_payload):
 def test_toggle_with_invalid_id(client, valid_task_payload):
     client.post('/tasks', json=valid_task_payload)
 
-    response = client.post('/tasks/999')
+    response = client.patch('/tasks/999')
     
     assert response.status_code == 404
     assert "No item with id-999 found" in response.json["fail"] 

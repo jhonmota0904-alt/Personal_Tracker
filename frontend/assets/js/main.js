@@ -119,15 +119,23 @@ async function addTask(event) {
         }
 
         // SAVING IN DATABASE
-        const APIResponse = await addTaskAPI(newTask);
-
-        if (!APIResponse) {
-            renderMessage("OPS! Something went wrong in SAVING the task.", "error");
-            return;
-        } 
-        await loadPage(currentFilter);
-        event.target.reset();
-
+        const APIResponse = await addTasksAPI(newTask);
+        switch (APIResponse.responseStatus) {
+            case (201):
+                showToast("New task added!", "success");
+                await loadPage(currentFilter);
+                event.target.reset();
+                break;
+            case (400):
+                showToast(APIResponse.error || "Invalid data. Try again!", "invalid");
+                break;
+            case (500):
+                showToast("OPS! Something went wrong while adding the task.", "error");
+                break;
+            default:
+                showToast("OPS! Unexpected error.", "error");
+                break;
+        }
     } finally {
         btnAdd.disabled = false;
     }
@@ -140,20 +148,44 @@ async function deleteTask(id) {
     if (!userConfirmation) return;
    
     const APIResponse = await deleteTaskAPI(id);
-    if (APIResponse) {
-        await loadPage(currentFilter);
-    } else {
-        renderMessage("OPS! Something went wrong in DELETING the task.", "error");
+    switch (APIResponse.responseStatus) {
+        case (200):
+            showToast("Task deleted!", "success");
+            await loadPage(currentFilter);
+            break;
+        case (404):
+            showToast("This task does not exist anymore.", "invalid");
+            await loadPage(currentFilter);
+            break;
+        case (500):
+            showToast("OPS! Something went wrong while deleting the task!", "error");
+            await loadPage(currentFilter);
+            break;
+        default:
+            showToast("OPS! Unexpected error.", "error");
+            break;
     }
 }
 
 async function toggleTask(id) {
     const APIResponse = await toggleTaskAPI(id);
 
-    if (APIResponse) {
-        await loadPage(currentFilter);
-    } else {
-        renderMessage("OPS! Something went wrong in UPDATING the task.", "error");
+    switch (APIResponse.responseStatus) {
+        case (200):
+            showToast("Task updated!", "success");
+            await loadPage(currentFilter);
+            break;
+        case (404):
+            showToast("This task does not exist anymore.", "invalid");
+            await loadPage(currentFilter);
+            break;
+        case (500):
+            showToast("OPS! Something went wrong while updating the task!", "error");
+            await loadPage(currentFilter);
+            break;
+        default:
+            showToast("OPS! Unexpected error.", "error");
+            break;
     }
 }
 
@@ -171,10 +203,10 @@ async function filterTask(event) {
 
     // SETS THE GLOBAL CURRENT FILTER
     currentFilter = `?name=${encodeURIComponent(userInput)}&tags=${encodeURIComponent(tagToString)}`;
-    await loadPage(currentFilter);   
+    await loadPage(currentFilter, true);   
 }
 
-async function loadPage(filter = "") {
+async function loadPage(filter = "", userSearch = false) {
     btnSearch.disabled = true
 
     // LOADING AS DEFAULT STATE
@@ -182,15 +214,16 @@ async function loadPage(filter = "") {
 
     try {
         const serverTasks = await searchTasksAPI(filter);
-
         // ERROR STATE
         if (!serverTasks.success) {
-            renderMessage("OPS! Something went wrong in GETTING the tasks.", "error");
+            showToast("OPS! Something went wrong in GETTING the tasks.", "error");
+            renderMessage("It wasn't possible to search tasks. Try again.", "error");
             return;
         }
         // EMPTY STATE
         if (serverTasks.data.length === 0) {
-            renderMessage("No tasks were found. What about adding a new one?", "empty");
+            if (userSearch) showToast("No tasks were found. What about adding a new one?", "invalid");
+            renderMessage("Nothing to show.", "empty");
             return;
         }
 
@@ -218,7 +251,7 @@ document.querySelector('.view-box').addEventListener('click', async (event) => {
             await deleteTask(card.dataset.id);
         } catch (error) {
             console.error("Error while deleting:", error);
-            renderMessage("OPS! Unexpected error.", "error");
+            showToast("OPS! Unexpected error.", "error");
         } finally {
             btnDelete.disabled = false;
         }
@@ -232,7 +265,7 @@ document.querySelector('.view-box').addEventListener('click', async (event) => {
             await toggleTask(card.dataset.id);
         } catch (error) {
             console.error("Error while toggling:", error);
-            renderMessage("OPS! Unexpected error.", "error");
+            showToast("OPS! Unexpected error.", "error");
         } finally {
             btnToggle.disabled = false;
         }
@@ -242,11 +275,3 @@ document.querySelector('.view-box').addEventListener('click', async (event) => {
 
 // LOADING INITIAL PAGE
 loadPage();
-
-
-
-
-
-
-
-

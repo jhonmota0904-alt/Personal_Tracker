@@ -18,8 +18,8 @@ LOG_PATH = LOGS_DIR / 'personal_tracker.log'
 # configure logger
 app.logger.setLevel(logging.INFO)
 handler = RotatingFileHandler(LOG_PATH, maxBytes=100000, backupCount=3, encoding='utf-8')
-format = logging.Formatter('[%(asctime)s] %(levelname)s in %(module)s: %(message)s', datefmt='%d/%m/%Y %H:%M:%S')
-handler.setFormatter(format)
+formatter = logging.Formatter('[%(asctime)s] %(levelname)s in %(module)s: %(message)s', datefmt='%d/%m/%Y %H:%M:%S')
+handler.setFormatter(formatter)
 app.logger.addHandler(handler)
 
 # Routes and functions
@@ -132,7 +132,7 @@ def add_tasks():
         return jsonify({"error": "Internal error in processing the request"}), 500
 
 
-@app.route("/tasks/<int:id>", methods=['POST'])
+@app.route("/tasks/<int:id>", methods=['PATCH'])
 def update_task(id):
     try:
         db_response =  database.toggle_status(id)
@@ -145,7 +145,7 @@ def update_task(id):
             return jsonify({"message": f"Item with id-{id} updated."}), 200
         
     except Exception:
-        app.logger.exception("POST /tasks/<int:id>: Error trying to update data")
+        app.logger.exception("PATCH /tasks/<int:id>: Error trying to update data")
         return jsonify({"error": f"Internal error in processing the request"}), 500
 
         
@@ -162,7 +162,7 @@ def delete_task_router(id: int):
             return jsonify({"message": f"Item with id-{id} deleted."}), 200
 
     except Exception:
-        app.logger.exception("POST /tasks/<int:id>: Error trying to delete data")
+        app.logger.exception("DELETE /tasks/<int:id>: Error trying to delete data")
         return jsonify({"error": "Internal error in processing the request"}), 500
 
 
