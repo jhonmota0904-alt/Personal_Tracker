@@ -25,7 +25,7 @@ async function searchTasksAPI(filter = "") {
     }
 }
 
-async function addTasksAPI(task) {
+async function addTaskAPI(task) {
     try{
         const serverResponse = await fetch(URL_API, {
             method: 'POST',

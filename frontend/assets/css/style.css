@@ -1,12 +1,13 @@
 /* ===== VARIABLES ===== */
 :root {
+    color-scheme: light;
     --primary-bg: #778899;
     --card-bg: #486582;
     --card-bg-hover: #2e5984;
     --card-done-bg: #517e5e;
     --card-done-hover: #377448;
     --text-dark: #394149;
-    --text-red: #f54040;
+    --text-red: #b00020;
     --outline-color: #041e55;
     --del-btn-hover: #ff6d6d;
     --finish-btn-hover: #76f698;
@@ -22,6 +23,18 @@
     padding: 0;
     margin: 0;
     box-sizing: border-box;
+}
+
+fieldset { 
+    border: 0; 
+    padding: 0; 
+    margin: 0; 
+    min-inline-size: 0;
+}
+
+legend { 
+    padding: 0; 
+    font-size: inherit;
 }
 
 /* ===== BASE ===== */
@@ -149,13 +162,18 @@ body {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
     overflow: auto;  
-    scrollbar-width: thin;  
     gap: 1rem;
     padding: 0.5rem;
     max-height: 80vh;
     font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
     border-radius: 0.5rem;
+    scrollbar-width: thin;  
+    scrollbar-color: #888 transparent;
 }
+
+.view-box::-webkit-scrollbar { width: 8px; }
+.view-box::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+.view-box::-webkit-scrollbar-track { background: transparent; }
 
 
 /* STATE MESSAGES */
@@ -175,7 +193,7 @@ body {
 
 /* CARDS */
 
-.task-card, .task-done {
+.task-card {
     background-color: var(--card-bg);
     border-radius: 1rem;
     display: flex;
@@ -188,13 +206,28 @@ body {
 }
 
 /* title */
-.task-card h3, .task-done h3 {
+.task-card h3{
     white-space: nowrap;      
     overflow: hidden;         
     text-overflow: ellipsis;
     color: var(--card-element-bg);
     font-size: 1.2rem;
     padding-bottom: 0.5rem;
+}
+
+/* task-card--done*/
+.task-card--done {
+    background-color: var(--card-done-bg);
+    color: var(--text-dark);
+}
+
+.task-card--done h3,
+.task-card--done .task-description,
+.task-card--done .task-date,
+.task-card--done .task-tags span,
+.task-card--done .task-tags p {
+    color: var(--text-dark);
+    text-decoration: line-through;
 }
 
 /* Description*/
@@ -253,21 +286,6 @@ body {
 .task-delete-btn:hover {background-color: var(--del-btn-hover);}
 .task-done-btn:hover {background-color: var(--finish-btn-hover);}
 
-
-/* task done */
-.task-done {
-    background-color: var(--card-done-bg);
-}
-
-.task-done h3, 
-.task-done .task-description,
-.task-done .task-date,
-.task-done .task-tags span,
-.task-done .task-tags p{
-    color: var(--text-dark);
-    text-decoration: line-through;
-}
-
 /* buttons accessibility */
 
 .research-btn button:focus-visible,
@@ -283,8 +301,13 @@ body {
     background-color: var(--card-bg-hover);
 }
 
-.task-done:hover {
+.task-card--done:hover {
     background-color: var(--card-done-hover);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* TOAST NOTIFICATION*/
@@ -378,3 +401,10 @@ body {
     background-color: var(--toast-invalid);
 }
 
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

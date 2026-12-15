@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="assets/css/style.css">
-    <title>Task manager</title>
+    <title>Task Manager</title>
 </head>
 <body>
-    <div class="main">
-        <div class="header-box">
+    <main class="main">
+        <header class="header-box">
 
             <div class="title">
                 <h1>Task Manager</h1>
             </div>
 
-            <div class="research-box">
+            <div class="research-box" >
                 <form id="form-search">
                     
                     <div class="name">
@@ -22,8 +22,8 @@
                         <input type="text" id="user-input" class="text-input" placeholder="Ex: Talk to mom">
                     </div>
 
-                    <div class="search-tag-selector">
-                        <p>Categories:</p>
+                    <fieldset class="search-tag-selector">
+                        <legend>Categories:</legend>
 
                         <div class="tags-box">
                             <div class="tags">
@@ -41,19 +41,19 @@
                                 <label for="c">tag c</label>
                             </div>
                         </div>
-                    </div>
+                    </fieldset>
 
                     <div class="research-btn">
-                        <button id="research" type="submit">Filter</button>
+                        <button id="research" type="submit" aria-label="Filter tasks">Filter</button>
                     </div>
 
                 </form>
             </div>
-        </div>
+        </header>
        
-        <div class="add-box">
+        <section class="add-box" aria-labelledby="add-title">
 
-            <h2>Add new task</h2>
+            <h2 id="add-title">Add new task</h2>
 
             <form id="form-add">
 
@@ -62,8 +62,8 @@
                     <input type="text" id="task-name" class="text-input" placeholder="Ex: Groceries" required>
                 </div>
 
-                <div class="add-tag-selector">
-                    <p>Categories:</p>
+                <fieldset class="add-tag-selector">
+                    <legend>Categories:</legend>
                     
                     <div class="tags-box">
                         <div class="tags">
@@ -81,7 +81,7 @@
                             <label for="new-c">tag c</label>
                         </div>
                     </div>
-                </div>
+                </fieldset>
                 
                 <div class="data-box">
                     <label for="task-date">Date:*</label>
@@ -99,12 +99,10 @@
                     
             </form>
 
-        </div>
+        </section>
 
-        <div class="view-box">
-      
-        </div>
-    </div>
+        <section class="view-box" aria-live="polite" aria-label="Task list"></section>
+    </main>
     <div id="toast-box" aria-live="polite" aria-atomic="false"></div>
    
     <script src="assets/js/notifications.js"></script>

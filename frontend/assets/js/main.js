@@ -6,9 +6,8 @@ function createTaskCard(task) {
     // Task card
     const card = document.createElement('div');
     card.classList.add("task-card");
-
     if (task.done) {
-        card.classList.add("task-done");
+        card.classList.add("task-card--done");
     }
     card.dataset.id = task.id;
 
@@ -54,6 +53,7 @@ function createTaskCard(task) {
     const deleteBtn = document.createElement('button');
     deleteBtn.type = "button";
     deleteBtn.classList.add("task-delete-btn");
+    deleteBtn.setAttribute('aria-label', `Delete task: ${task.name}`);
     deleteBtn.textContent = "DELETE";
     buttonsDiv.append(deleteBtn);
 
@@ -61,7 +61,15 @@ function createTaskCard(task) {
     const finishBtn = document.createElement('button');
     finishBtn.type = "button"; 
     finishBtn.classList.add("task-done-btn");
-    finishBtn.textContent = task.done? "CONTINUE" : "FINISH";
+
+    if (task.done) {
+        finishBtn.setAttribute('aria-label', `Mark ${task.name} as not finished`);
+        finishBtn.textContent = "CONTINUE";
+    } else {
+        finishBtn.setAttribute('aria-label', `Mark ${task.name} as finished`);
+        finishBtn.textContent =  "FINISH";
+    }
+    
     buttonsDiv.append(finishBtn);
     
     // PUTTING ELEMENTS IN THE CORRECT ORDER INSIDE 'card'
@@ -119,7 +127,7 @@ async function addTask(event) {
         }
 
         // SAVING IN DATABASE
-        const APIResponse = await addTasksAPI(newTask);
+        const APIResponse = await addTaskAPI(newTask);
         switch (APIResponse.responseStatus) {
             case (201):
                 showToast("New task added!", "success");
