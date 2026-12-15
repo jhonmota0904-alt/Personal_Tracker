@@ -45,7 +45,7 @@ def search_tasks():
     
 
 @app.route("/tasks", methods=['POST'])
-def add_tasks():
+def add_task():
     try:
         # Get and validate the url 
         data = request.get_json(silent=True)

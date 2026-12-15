@@ -218,7 +218,6 @@ body {
 /* task-card--done*/
 .task-card--done {
     background-color: var(--card-done-bg);
-    color: var(--text-dark);
 }
 
 .task-card--done h3,

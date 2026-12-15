@@ -4,9 +4,17 @@ async function searchTasksAPI(filter = "") {
     try {
         const serverResponse = await fetch(URL_API + filter);
         if (!serverResponse.ok) {
-            let error;
-            try {error = await serverResponse.json();} catch {error = `HTTP ${serverResponse.status}`;}
-            return {success: serverResponse.ok, data: [], responseStatus: serverResponse.status ,error}
+            let error = `HTTP ${serverResponse.status}`;
+            try {
+                const body = await serverResponse.json();   
+                error = body?.error || error;
+            } catch {}
+            return {
+                success: serverResponse.ok, 
+                data: [], 
+                responseStatus: serverResponse.status ,
+                error
+            }
         }
         const data = await serverResponse.json();
         return {
