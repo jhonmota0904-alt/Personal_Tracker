@@ -177,6 +177,16 @@ def test_create_task_without_urgency(client):
     assert response.status_code == 400
     assert response.json["error"] == "At least one urgency is required"
 
+def test_create_task_with_urgency_not_list(client):
+    invalid_task_data = {
+        "name": "Buy groceries",
+        "date": "2026-12-25",
+        "urgencies": ""
+    }
+    response = client.post('/tasks', json=invalid_task_data)
+
+    assert response.status_code == 400
+    assert response.json["error"] == "The field 'urgencies' must be a list"
 
 # TESTING UPDATE
 def test_toggle_with_valid_id(client, valid_task_payload):
@@ -213,3 +223,4 @@ def test_delete_with_invalid_id(client, valid_task_payload):
     
     assert response.status_code == 404
     assert "No item with id-999 found" in response.json["fail"] 
+
