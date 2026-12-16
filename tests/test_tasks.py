@@ -5,10 +5,10 @@ def test_get_task_empty(client):
     assert response.status_code == 200
     assert response.json == []
 
-def test_get_task_by_name_and_tag(client, valid_task_payload):
+def test_get_task_by_name_and_urgency(client, valid_task_payload):
     client.post('/tasks', json=valid_task_payload)
 
-    response = client.get('/tasks?name=Buy%20groceries&tags=home')
+    response = client.get('/tasks?name=Buy%20groceries&urgencies=soon')
 
     assert len(response.json) == 1
     assert response.json[0]["name"] == "Buy groceries"
@@ -21,10 +21,10 @@ def test_get_task_by_name_only(client, valid_task_payload):
     assert len(response.json) == 1
     assert response.json[0]["name"] == "Buy groceries"
 
-def test_get_task_by_tag_only(client, valid_task_payload):
+def test_get_task_by_urgency_only(client, valid_task_payload):
     client.post('/tasks', json=valid_task_payload)
 
-    response = client.get('/tasks?tags=home')
+    response = client.get('/tasks?urgencies=soon')
 
     assert len(response.json) == 1
     assert response.json[0]["name"] == "Buy groceries"
@@ -105,29 +105,29 @@ def test_create_task_with_date_not_str(client):
     assert response.status_code == 400
     assert response.json["error"] == "The field 'date' must be a string"
 
-def test_create_task_with_invalid_tags(client):
+def test_create_task_with_invalid_urgency_value(client):
     invalid_task_data = {
         "name": "Buy groceries",
         "date": "2026-12-25",
-        "tags": "home"
+        "urgencies": ["pink"]
     }
 
     response = client.post('/tasks', json=invalid_task_data)
         
     assert response.status_code == 400
-    assert response.json["error"] == "The field 'tags' must be a list"
+    assert response.json["error"] == "Urgencies must be one of: later, soon, now"
 
-def test_create_task_with_invalid_tag_in_list(client):
+def test_create_task_with_invalid_urgency_in_list(client):
     invalid_task_data = {
         "name": "Buy groceries",
         "date": "2026-12-25",
-        "tags": ["home", 1]
+        "urgencies": ["soon", 1]
     }
 
     response = client.post('/tasks', json=invalid_task_data)
         
     assert response.status_code == 400
-    assert response.json["error"] == "Each 'tag' in 'tags' must be a string"
+    assert response.json["error"] == "Each 'urgency' in 'urgencies' must be a string"
 
 def test_create_task_with_invalid_name(client):
     invalid_task_data = {
@@ -156,13 +156,27 @@ def test_create_task_with_invalid_done(client):
     invalid_task_data = {
         "name": "Buy groceries",
         "date": "2026-12-25",
-        "done": 'False'
+        "urgencies": ["soon"],
+        "done": "False"
     }
 
     response = client.post('/tasks', json=invalid_task_data)
         
     assert response.status_code == 400
     assert response.json["error"] == "The field 'done' must be boolean"
+
+def test_create_task_without_urgency(client):
+    invalid_task_data = {
+        "name": "Buy groceries",
+        "date": "2026-12-25",
+        "urgencies": []
+    }
+
+    response = client.post('/tasks', json=invalid_task_data)
+        
+    assert response.status_code == 400
+    assert response.json["error"] == "At least one urgency is required"
+
 
 # TESTING UPDATE
 def test_toggle_with_valid_id(client, valid_task_payload):

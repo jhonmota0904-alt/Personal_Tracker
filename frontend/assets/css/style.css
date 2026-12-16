@@ -16,6 +16,9 @@
     --toast-success: #008000;
     --toast-error: #ff0000;
     --toast-invalid: #ffa500;
+    --later-urgency-bg: #a7e8bd;
+    --soon-urgency-bg: #fde08d;
+    --now-urgency-bg: #fca5a5;
 }
 
 /* ===== RESET ===== */
@@ -79,14 +82,14 @@ body {
 .add-box form {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.7rem;
 }
 
 /* Labels */
 .research-box .name label, 
-.research-box .search-tag-selector,
+.research-box .search-urgency-selector,
 .add-box .name label,
-.add-box .add-tag-selector,
+.add-box .add-urgency-selector,
 .add-box .data-box {
     font-size: clamp(1rem, 2vw + 0.5rem, 1.8rem);
 }
@@ -103,28 +106,39 @@ body {
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
 }
 
-/* Tags */
-.research-box .tags-box,
-.add-box .tags-box {
+/* Urgencies */
+.research-box .search-urgency-selector,
+.add-box .add-urgency-selector {
+    display: flex;
+    flex-wrap: wrap; 
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.research-box .search-urgency-selector legend,
+.add-box .add-urgency-selector legend {
+    float: left; 
+}
+
+.research-box .urgencies-box,
+.add-box .urgencies-box {
     display: flex;
     flex-wrap: wrap;
     text-align: center;
-    gap: 0.75rem;
+    gap: 0.7rem;
 }
 
-.research-box .tags,
-.add-box .tags {
+.research-box .urgencies,
+.add-box .urgencies {
     display: flex;
+    align-items: center; 
     text-align: center;
     gap: 0.25rem;
+    background-color: var(--card-element-bg);
+    padding: 0.2rem 1.2rem; 
+    border-radius: 1rem;
 }
 
-.research-box .tags input,
-.research-box .tags label,
-.add-box .tags input,
-.add-box .tags label {
-    cursor: pointer;
-}
 
 /* buttons */
 
@@ -223,8 +237,8 @@ body {
 .task-card--done h3,
 .task-card--done .task-description,
 .task-card--done .task-date,
-.task-card--done .task-tags span,
-.task-card--done .task-tags p {
+.task-card--done .task-urgencies span,
+.task-card--done .task-urgencies p {
     color: var(--text-dark);
     text-decoration: line-through;
 }
@@ -244,23 +258,25 @@ body {
     color: var(--text-dark)
 }
 
-/* Tags */
+/* Urgencies */
 
-.task-tags {
+.task-urgencies {
     display: flex;
     flex-wrap: wrap;
     text-align: center;
     gap: 0.6rem;
 }
 
-.task-tags span,
-.task-tags p {
+.task-urgencies span,
+.task-urgencies p {
     font-size: 0.8rem;
     background-color: var(--card-element-bg);
     padding: 0.3rem 0.5rem;
     border-radius: 0.5rem;
     color: var(--text-dark);
 }
+
+
 
 /* buttons */
 
@@ -307,6 +323,20 @@ body {
 button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* coloring urgencies by urgency */
+.urgencies.urgency-later,
+.task-urgencies .urgency-later {
+    background-color: var(--later-urgency-bg);
+}
+.urgencies.urgency-soon,
+.task-urgencies .urgency-soon {
+    background-color: var(--soon-urgency-bg);
+}
+.urgencies.urgency-now,
+.task-urgencies .urgency-now {
+    background-color: var(--now-urgency-bg);
 }
 
 /* TOAST NOTIFICATION*/

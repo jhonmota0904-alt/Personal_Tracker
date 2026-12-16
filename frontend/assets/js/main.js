@@ -28,21 +28,32 @@ function createTaskCard(task) {
     date.classList.add("task-date");
     date.textContent = `Date: ${task.date}`;
 
-    // TAGS
-    const tagDiv = document.createElement('div');
-    tagDiv.classList.add('task-tags');
+    // URGENCIES
+    const urgencyDiv = document.createElement('div');
+    urgencyDiv.classList.add('task-urgencies');
 
-    if (task.tags.length === 0) {
-        const noTag = document.createElement('p');
-        noTag.classList.add("no-tag-msg");
-        noTag.textContent = "No tags";
-        tagDiv.append(noTag);
+    if (task.urgencies.length === 0) {
+        const noUrgency = document.createElement('p');
+        noUrgency.classList.add("no-urgency-msg");
+        noUrgency.textContent = "No urgency";
+        urgencyDiv.append(noUrgency);
     }
     else {
-        for (const tagString of task.tags) {
-            const tag = document.createElement('span');
-            tag.textContent = tagString;
-            tagDiv.append(tag);
+        for (const urgencyString of task.urgencies) {
+            const urgency = document.createElement('span');
+            switch (urgencyString) {
+                case ('later'):
+                    urgency.classList.add('urgency-later');
+                    break;
+                case ('soon'):
+                    urgency.classList.add('urgency-soon');
+                    break;
+                case ('now'):
+                    urgency.classList.add('urgency-now');
+                    break;
+            }
+            urgency.textContent = urgencyString;
+            urgencyDiv.append(urgency);
         }
     }
     // BUTTONS
@@ -73,7 +84,7 @@ function createTaskCard(task) {
     buttonsDiv.append(finishBtn);
     
     // PUTTING ELEMENTS IN THE CORRECT ORDER INSIDE 'card'
-    card.append(name, descriptionDiv, date, tagDiv, buttonsDiv);
+    card.append(name, descriptionDiv, date, urgencyDiv, buttonsDiv);
     return card;
 }
 
@@ -112,8 +123,8 @@ async function addTask(event) {
         const date = document.getElementById("task-date").value;
         const description = document.getElementById("task-description").value;
 
-        const selectedTags = Array.from(
-            document.querySelectorAll('#form-add .tags-box input:checked'),
+        const selectedUrgencies = Array.from(
+            document.querySelectorAll('#form-add .urgencies-box input:checked'),
             checkbox => checkbox.value
         );
         
@@ -122,7 +133,7 @@ async function addTask(event) {
             name: name,
             description: description,
             date: date,
-            tags: selectedTags, 
+            urgencies: selectedUrgencies, 
             done: false
         }
 
@@ -202,15 +213,15 @@ async function filterTask(event) {
     // GETTING NAME
     const userInput = document.querySelector('#user-input').value.toLowerCase();
 
-    // GETTING TAGS
-    const selectedTags = Array.from(
-        document.querySelectorAll('#form-search .tags-box input:checked'),
+    // GETTING URGENCIES
+    const selectedUrgencies = Array.from(
+        document.querySelectorAll('#form-search .urgencies-box input:checked'),
         checkbox => checkbox.value
     );
-    const tagToString = selectedTags.join(",");
+    const urgencyToString = selectedUrgencies.join(",");
 
     // SETS THE GLOBAL CURRENT FILTER
-    currentFilter = `?name=${encodeURIComponent(userInput)}&tags=${encodeURIComponent(tagToString)}`;
+    currentFilter = `?name=${encodeURIComponent(userInput)}&urgencies=${encodeURIComponent(urgencyToString)}`;
     await loadPage(currentFilter, true);   
 }
 

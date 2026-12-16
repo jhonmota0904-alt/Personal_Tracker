@@ -22,17 +22,20 @@ formatter = logging.Formatter('[%(asctime)s] %(levelname)s in %(module)s: %(mess
 handler.setFormatter(formatter)
 app.logger.addHandler(handler)
 
+
+VALID_URGENCIES = {"later", "soon", "now"}
+
 # Routes and functions
 @app.route("/tasks", methods=['GET'])
 def search_tasks():
     try:
         name_raw = request.args.get("name")
-        tags_raw = request.args.get("tags")
+        urgencies_raw = request.args.get("urgencies")
         
         name = (name_raw or "").strip()
-        tags = (tags_raw or "").strip()
+        urgencies = (urgencies_raw or "").strip()
                 
-        tasks = database.get_tasks(name=name, tags=tags)
+        tasks = database.get_tasks(name=name, urgencies=urgencies)
 
         if tasks is False:
             app.logger.error("GET /tasks: Error searching from database")
@@ -95,15 +98,21 @@ def add_task():
             datetime.strptime(date, "%Y-%m-%d")
         except ValueError:
             return jsonify({"error": "The field 'date' must be in 'YYYY-MM-DD' format"}), 400
+
+        # Turns urgencies list into json
+        urgencies = data.get("urgencies", [])
+        if not urgencies:
+            return jsonify({"error": "At least one urgency is required"}), 400
+        if not isinstance(urgencies, list):
+            return jsonify({"error": "The field 'urgencies' must be a list"}), 400
+        if not all(isinstance(urgency, str) for urgency in urgencies):
+            return jsonify({"error": "Each 'urgency' in 'urgencies' must be a string"}), 400
+        # Urgency value validation
+        if not all(u in VALID_URGENCIES for u in urgencies):
+            return jsonify({"error": "Urgencies must be one of: later, soon, now"}), 400
         
-        # Turns tags list into json
-        tags = data.get("tags", [])
-        if not isinstance(tags, list):
-            return jsonify({"error": "The field 'tags' must be a list"}), 400
-        if not all(isinstance(t, str) for t in tags):
-            return jsonify({"error": "Each 'tag' in 'tags' must be a string"}), 400
             
-        tags_json = json.dumps(tags)
+        urgencies_json = json.dumps(urgencies)
 
         # Status 
         done_raw = data.get("done", False)
@@ -116,7 +125,7 @@ def add_task():
             name, 
             description, 
             date, 
-            tags_json, 
+            urgencies_json, 
             done
         )
 

@@ -24,7 +24,7 @@ def create_table() -> None:
                     name TEXT NOT NULL,
                     description TEXT,
                     date TEXT NOT NULL,
-                    tags TEXT,
+                    urgencies TEXT NOT NULL,
                     done INTEGER
                 )''')
     except sqlite3.DatabaseError:
@@ -43,7 +43,7 @@ def save_task(task_list: list[tuple]) -> bool:
         with _db_connect() as con:
             cur = con.cursor()
             cur.executemany('''
-                INSERT INTO task (name, description, date, tags, done) 
+                INSERT INTO task (name, description, date, urgencies, done) 
                 VALUES(?, ?, ?, ?, ?)''', task_list)
             return True
 
@@ -76,30 +76,30 @@ def delete_task(id: int) -> bool | None:
         if con:
             con.close() 
 
-def get_tasks(name: str | None = None, tags: str | None = None) -> list[dict] | Literal[False]:
+def get_tasks(name: str | None = None, urgencies: str | None = None) -> list[dict] | Literal[False]:
     con = None
     try:
         with _db_connect() as con:
             cur = con.cursor()
 
-            query = "SELECT id, name, description, date, tags, done FROM task WHERE 1=1"
+            query = "SELECT id, name, description, date, urgencies, done FROM task WHERE 1=1"
             params = []
 
             if name:
                 query += " AND name LIKE ?"
                 params.append(f"%{name}%")
 
-            if tags:
-                tags_list = tags.split(",")
-                query_condition_tag = []
+            if urgencies:
+                urgencies_list = urgencies.split(",")
+                query_condition_urgency = []
 
-                for t in tags_list:
-                    if t.strip():
-                        query_condition_tag.append("tags LIKE ?")
-                        params.append(f'%"{t.strip()}"%')
+                for urgency in urgencies_list:
+                    if urgency.strip():
+                        query_condition_urgency.append("urgencies LIKE ?")
+                        params.append(f'%"{urgency.strip()}"%')
 
-                if query_condition_tag:
-                    query += " AND (" + " OR ".join(query_condition_tag) + ")"
+                if query_condition_urgency:
+                    query += " AND (" + " OR ".join(query_condition_urgency) + ")"
 
             cur.execute(query, tuple(params))
             lines = cur.fetchall()
@@ -107,17 +107,17 @@ def get_tasks(name: str | None = None, tags: str | None = None) -> list[dict] | 
             tasks = []
             for line in lines:
                 try:
-                    parsed_tags = json.loads(line[4]) if line[4] else []
+                    parsed_urgencies = json.loads(line[4]) if line[4] else []
 
                 except (json.JSONDecodeError, TypeError):
-                    parsed_tags = []
+                    parsed_urgencies = []
 
                 tasks.append({
                     "id": line[0],
                     "name": line[1],
                     "description": line[2],
                     "date": line[3],
-                    "tags": parsed_tags,
+                    "urgencies": parsed_urgencies,
                     "done": bool(line[5]),
                 })
 

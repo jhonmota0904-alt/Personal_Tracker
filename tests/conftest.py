@@ -21,6 +21,6 @@ def valid_task_payload():
         "name": "Buy groceries",
         "description": "Milk, eggs, bread",
         "date": "2026-12-25",
-        "tags": ["home"],
+        "urgencies": ["soon"],
         "done": False
     }
