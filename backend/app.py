@@ -99,19 +99,18 @@ def add_task():
         except ValueError:
             return jsonify({"error": "The field 'date' must be in 'YYYY-MM-DD' format"}), 400
 
-        # Turns urgencies list into json
+        # Urgency validation
         urgencies = data.get("urgencies", [])
-        if not urgencies:
-            return jsonify({"error": "At least one urgency is required"}), 400
+
         if not isinstance(urgencies, list):
             return jsonify({"error": "The field 'urgencies' must be a list"}), 400
+        if not urgencies:
+            return jsonify({"error": "At least one urgency is required"}), 400
         if not all(isinstance(urgency, str) for urgency in urgencies):
             return jsonify({"error": "Each 'urgency' in 'urgencies' must be a string"}), 400
-        # Urgency value validation
         if not all(u in VALID_URGENCIES for u in urgencies):
             return jsonify({"error": "Urgencies must be one of: later, soon, now"}), 400
         
-            
         urgencies_json = json.dumps(urgencies)
 
         # Status 
